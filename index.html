@@ -126,16 +126,29 @@
       border-radius: 10px;
       margin-bottom: 2rem;
     }
+
+    .logo a {
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+.logo a:hover {
+    text-shadow: 0 0 10px var(--neon);
+    opacity: 0.8;
+}
   </style>
 </head>
 <body>
   <nav class="navbar">
-    <div class="logo">DataPlay</div>
+    <div class="logo">
+        <a href="index.html" style="text-decoration: none; color: inherit;">DataPlay</a>
+    </div>
     <ul class="nav-links">
       <li><a href="index.html">Inicio</a></li>
       <li><a href="cursos.html">Cursos</a></li>
       <li><a href="dashboard.html">Demo Dashboard</a></li>
       <li><a href="contacto.html">Contacto</a></li>
+      <li><a href="login.html">Iniciar Sesión</a></li>
     </ul>
   </nav>
 
@@ -253,6 +266,9 @@
         <button type="submit">Solicitar información</button>
       </form>
     </section>
+
+<script src="chatbot.js"></script>
+
   </main>
 
   <footer class="footer">

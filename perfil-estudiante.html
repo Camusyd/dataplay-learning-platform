@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Especialización: Data Scout | DataPlay</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #0d0d0d;
+      color: #fff;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* --- Hero Section --- */
+    .hero-spec {
+      padding: 12rem 2rem 5rem;
+      text-align: center;
+      background: radial-gradient(circle at top, rgba(0, 255, 204, 0.1) 0%, transparent 70%);
+    }
+
+    .hero-spec h1 {
+      font-size: 2.5rem;
+      color: #00ffcc;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+    }
+
+    .hero-spec p {
+      max-width: 800px;
+      margin: 0 auto;
+      font-size: 1.1rem;
+      color: #ccc;
+    }
+
+    /* --- Grid de Contenido --- */
+    .content-section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .content-section { grid-template-columns: 1fr; }
+    }
+
+    .text-block h2 {
+      color: #00ffcc;
+      margin-bottom: 1.5rem;
+    }
+
+    .list-item {
+      background: rgba(255, 255, 255, 0.05);
+      margin-bottom: 1rem;
+      padding: 1.5rem;
+      border-radius: 10px;
+      border-left: 4px solid #00ffcc;
+    }
+
+    .list-item h4 {
+      margin: 0 0 0.5rem 0;
+      color: #fff;
+    }
+
+    /* --- Visualizador de Proyecto (Simulado) --- */
+    .project-preview {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      padding: 1rem;
+      border-radius: 15px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+
+    .project-header {
+      background: #333;
+      height: 20px;
+      border-radius: 10px 10px 0 0;
+      margin: -1rem -1rem 1rem -1rem;
+    }
+
+    .placeholder-img {
+      width: 100%;
+      height: 300px;
+      background: linear-gradient(45deg, #111, #222);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px dashed #444;
+      color: #666;
+    }
+
+    /* --- CTA Final --- */
+    .cta-final {
+      text-align: center;
+      padding: 5rem 2rem;
+      background-color: #111;
+    }
+
+    .btn-inscripcion {
+      display: inline-block;
+      padding: 1.2rem 3rem;
+      background-color: #00ffcc;
+      color: #000;
+      text-decoration: none;
+      font-weight: 700;
+      border-radius: 50px;
+      transition: 0.3s;
+      text-transform: uppercase;
+    }
+
+    .btn-inscripcion:hover {
+      background-color: #fff;
+      box-shadow: 0 0 20px rgba(255,255,255,0.3);
+    }
+
+    .back-link {
+      display: block;
+      margin-top: 2rem;
+      color: #00ffcc;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo" style="font-family: 'Orbitron', sans-serif; color: #00ffcc;">DataPlay</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="cursos.html">Cursos</a></li>
+      <li><a href="dashboard.html">Demo Dashboard</a></li>
+      <li><a href="contacto.html">Contacto</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero-spec">
+    <span style="color: #00ffcc; font-weight: 700; letter-spacing: 3px;">ROL: DATA SCOUT</span>
+    <h1>Analista de Scouting y Reclutamiento</h1>
+    <p>Domina las herramientas que utilizan las agencias de representación y clubes para encontrar al próximo crack mundial.</p>
+  </header>
+
+  <section class="content-section">
+    <div class="text-block">
+      <h2>¿Qué aprenderás en esta ruta?</h2>
+      
+      <div class="list-item">
+        <h4>Identificación de Talentos (Scouting)</h4>
+        <p>Aprenderás a usar bases de datos masivas para filtrar jugadores por métricas de rendimiento específicas según la posición.</p>
+      </div>
+
+      <div class="list-item">
+        <h4>Visualización de Perfiles</h4>
+        <p>Crearás "Player Cards" y radares de comparación para mostrar las fortalezas y debilidades de un jugador de forma visual y profesional.</p>
+      </div>
+
+      <div class="list-item">
+        <h4>Análisis de Mercado</h4>
+        <p>Entenderás cómo se valoran los jugadores y cómo detectar oportunidades en ligas menos conocidas (Under-the-radar).</p>
+      </div>
+    </div>
+
+    <div class="project-preview">
+      <div class="project-header"></div>
+      <p style="font-size: 0.8rem; color: #00ffcc; margin-bottom: 0.5rem;">EJEMPLO DE PROYECTO FINAL:</p>
+      <div class="placeholder-img">
+        <div style="text-align: center;">
+          <p style="font-size: 3rem; margin: 0;">📊</p>
+          <p>Dashboard de Comparación de Jugadores</p>
+        </div>
+      </div>
+      <p style="font-size: 0.85rem; color: #999; margin-top: 1rem;">Aprenderás a construir herramientas interactivas similares a las que usamos en nuestra <a href="dashboard.html" style="color: #00ffcc;">Demo Dashboard</a>.</p>
+    </div>
+  </section>
+
+  <section class="cta-final">
+    <h2>¿Listo para empezar tu carrera?</h2>
+    <p style="margin-bottom: 2rem;">Únete a la próxima cohorte y empieza a construir tu portafolio de scout.</p>
+    <a href="contacto.html" class="btn-inscripcion">Solicitar Información</a>
+    <a href="cursos.html" class="back-link">← Volver a especializaciones</a>
+  </section>
+
+  <footer style="text-align: center; padding: 3rem; opacity: 0.5; font-size: 0.8rem;">
+    <p>&copy; 2025 DataPlay - Formando la élite del análisis deportivo.</p>
+  </footer>
+
+</body>
+</html>

@@ -3,69 +3,313 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cursos | DataPlay</title>
+  <title>Especializaciones | DataPlay</title>
   <link rel="stylesheet" href="styles.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat&family=Orbitron&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* Configuración de Caligrafía */
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #0d0d0d;
+      color: #fff;
+      margin: 0;
+      scroll-behavior: smooth;
+    }
+
+    h1, h2, h3, .badge {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* --- Estilos de las Tarjetas --- */
+    .cards-container {
+      display: flex; 
+      gap: 2.5rem; 
+      justify-content: center; 
+      flex-wrap: wrap; 
+      padding: 0 2rem;
+      margin-top: 2rem;
+    }
+
+    .card {
+      position: relative;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid rgba(0, 255, 204, 0.15);
+      background: linear-gradient(145deg, #1a1a1a, #121212);
+      padding: 3rem 2rem;
+      border-radius: 15px;
+      flex: 1;
+      min-width: 320px;
+      max-width: 380px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 35px rgba(0, 255, 204, 0.15);
+      border-color: #00ffcc;
+    }
+
+    .recommended {
+      border: 2px solid #00ffcc !important;
+      box-shadow: 0 0 30px rgba(0, 255, 204, 0.3);
+      transform: scale(1.03);
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      margin: 1.5rem 0;
+      color: #00ffcc;
+      min-height: 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card p {
+      font-weight: 300;
+      line-height: 1.6;
+      color: #ccc;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    /* --- Etiquetas --- */
+    .badge {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #000;
+      color: #00ffcc;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 0.7rem;
+      border: 1px solid #00ffcc;
+      white-space: nowrap;
+    }
+
+    /* --- Selector de Perfil --- */
+    .profile-selector {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .profile-selector h2 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .profile-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 12px 30px;
+      margin: 10px;
+      cursor: pointer;
+      border-radius: 50px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 400;
+      transition: 0.3s;
+    }
+
+    .profile-btn:hover, .profile-btn.active {
+      border-color: #00ffcc;
+      color: #00ffcc;
+      background: rgba(0, 255, 204, 0.1);
+      box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
+    }
+
+    /* --- Enfoque Educativo (Detalles) --- */
+    .course-details {
+      background-color: rgba(0, 255, 204, 0.05);
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none; /* Se activa con JS */
+      text-align: left;
+      border: 1px solid rgba(0, 255, 204, 0.1);
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .course-details h4 {
+      color: #00ffcc;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+
+    .course-details ul {
+      padding-left: 0;
+      list-style: none;
+      margin-bottom: 20px;
+    }
+
+    .course-details li {
+      margin-bottom: 10px;
+      color: #eee;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .course-details li::before {
+      content: "▹";
+      color: #00ffcc;
+      margin-right: 8px;
+    }
+
+    /* --- Botón Ver Más --- */
+    .btn-ver-mas {
+      display: block;
+      text-align: center;
+      padding: 12px;
+      background-color: #00ffcc;
+      color: #000;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      transition: 0.3s;
+    }
+
+    .btn-ver-mas:hover {
+      background-color: #fff;
+      transform: translateY(-2px);
+    }
+
+    footer {
+      text-align: center;
+      padding: 5rem;
+      opacity: 0.6;
+      font-size: 0.8rem;
+      border-top: 1px solid #222;
+      margin-top: 4rem;
+    }
+  </style>
 </head>
 <body>
-  <!-- Navbar fija -->
+
   <nav class="navbar">
-    <div class="logo">DataPlay</div>
+    <div class="logo" style="font-family: 'Orbitron', sans-serif; color: #00ffcc;"><a href="index.html" style="text-decoration: none; color: inherit;">DataPlay</a></div>
     <ul class="nav-links">
       <li><a href="index.html">Inicio</a></li>
       <li><a href="cursos.html">Cursos</a></li>
       <li><a href="dashboard.html">Demo Dashboard</a></li>
       <li><a href="contacto.html">Contacto</a></li>
+      <li><a href="login.html">Iniciar Sesión</a></li>
     </ul>
   </nav>
 
-  <!-- Sección de Cursos -->
-  <section class="cards-section" style="padding-top: 8rem">
-    <!-- Curso Básico -->
-    <div class="card">
-      <div class="icon">🔰</div>
-      <h3>Fundamentos del Análisis de Datos Deportivos</h3>
-      <p><strong>Duración:</strong> 4 semanas (12h)</p>
-      <p><strong>Precio:</strong> $120 USD</p>
-      <p>Aprende lo esencial de análisis de datos aplicados al deporte usando herramientas como Excel, Google Sheets y Power BI.</p>
-      <p><strong>Incluye:</strong> Certificado + datasets reales</p>
+  <section style="padding: 12rem 2rem 5rem;">
+    
+    <div class="profile-selector">
+        <h2>¿Cuál es tu meta hoy?</h2>
+        <p>Selecciona tu perfil para descubrir tu ruta de aprendizaje personalizada:</p>
+        <button class="profile-btn" id="btn-estudiante" onclick="selectProfile('estudiante', this)">Soy Estudiante</button>
+        <button class="profile-btn" id="btn-entrenador" onclick="selectProfile('entrenador', this)">Soy Entrenador</button>
+        <button class="profile-btn" id="btn-analista" onclick="selectProfile('analista', this)">Soy Analista</button>
     </div>
 
-    <!-- Curso Intermedio -->
-    <div class="card">
-      <div class="icon">⚙️</div>
-      <h3>Business Intelligence Aplicado al Deporte</h3>
-      <p><strong>Duración:</strong> 8 semanas (32h)</p>
-      <p><strong>Precio:</strong> $280 USD</p>
-      <p>Aprende visualización con Power BI y Python, automatización de reportes, y análisis con pandas y matplotlib.</p>
-      <p><strong>Incluye:</strong> Soporte + feedback personalizado</p>
-    </div>
+    <div class="cards-container">
+        
+        <div class="card" id="curso-estudiante">
+          <span class="badge">Especialización en Scouting</span>
+          <div class="icon" style="font-size: 3rem;">🎓</div>
+          <h3>Analista de Scouting y Reclutamiento</h3>
+          <p>Tu puerta de entrada al fútbol profesional. Aprende a identificar talento mediante datos y construye un portafolio de alto impacto.</p>
+          
+          <div class="course-details" id="details-estudiante">
+            <h4>Enfoque Educativo:</h4>
+            <ul>
+              <li>Creación de informes visuales de jugadores profesionales.</li>
+              <li>Uso de filtros avanzados para descubrir talentos ocultos.</li>
+              <li>Fundamentos de métricas clave (xG, xA, Progressión).</li>
+            </ul>
+            <a href="perfil-estudiante.html" class="btn-ver-mas">Ver especialización completa</a>
+          </div>
+        </div>
 
-    <!-- Curso Avanzado -->
-    <div class="card">
-      <div class="icon">🔬</div>
-      <h3>Modelado Predictivo y Scouting con Datos Deportivos</h3>
-      <p><strong>Duración:</strong> 12 semanas (48h)</p>
-      <p><strong>Precio:</strong> $420 USD</p>
-      <p>Domina el uso de Python y Machine Learning para scouting deportivo. Con integración de APIs, SQL y Kaggle.</p>
-      <p><strong>Incluye:</strong> Mentoría + revisión de código</p>
+        <div class="card" id="curso-entrenador">
+          <span class="badge">Especialización Táctica</span>
+          <div class="icon" style="font-size: 3rem;">📋</div>
+          <h3>Análisis Táctico y Gestión del Rendimiento</h3>
+          <p>Convierte los datos en victorias. Aprende a leer el juego para optimizar tus entrenamientos y ajustar tu táctica en tiempo real.</p>
+
+          <div class="course-details" id="details-entrenador">
+            <h4>Enfoque Educativo:</h4>
+            <ul>
+              <li>Análisis de redes de pases y ocupación de espacios.</li>
+              <li>Control de cargas físicas y prevención de lesiones.</li>
+              <li>Automatización de pizarras tácticas con datos reales.</li>
+            </ul>
+            <a href="perfil-entrenador.html" class="btn-ver-mas">Ver especialización completa</a>
+          </div>
+        </div>
+
+        <div class="card" id="curso-analista">
+          <span class="badge">Especialización en Predicción</span>
+          <div class="icon" style="font-size: 3rem;">🚀</div>
+          <h3>Sports Data Science y Modelado Predictivo</h3>
+          <p>El nivel experto de la analítica deportiva. Desarrolla tus propios modelos de Machine Learning para predecir rendimientos.</p>
+
+          <div class="course-details" id="details-analista">
+            <h4>Enfoque Educativo:</h4>
+            <ul>
+              <li>Programación en Python aplicada a Big Data deportivo.</li>
+              <li>Algoritmos de clustering para perfiles de juego.</li>
+              <li>Limpieza y modelado de APIs de datos masivos.</li>
+            </ul>
+            <a href="perfil-analista.html" class="btn-ver-mas">Ver especialización completa</a>
+          </div>
+        </div>
+
     </div>
   </section>
 
-  <!-- Footer -->
-<footer style="background-color: #111; color: #ccc; text-align: center; padding: 2rem; font-family: 'Montserrat', sans-serif;">
-  <p>&copy; 2025 DataPlay. Todos los derechos reservados.</p>
-  
-  <div style="margin-top: 1rem; font-size: 0.9rem;">
-    <a href="terminos.html" target="_blank" style="color: #00ffcc; text-decoration: underline; margin: 0 1rem;">
-      Términos del Servicio
-    </a>
-    |
-    <a href="privacidad.html" target="_blank" style="color: #00ffcc; text-decoration: underline; margin: 0 1rem;">
-      Política de Privacidad
-    </a>
-  </div>
-</footer>
+  <script src="chatbot.js"></script>
 
+  <footer>
+    <p>&copy; 2025 DataPlay. Potenciando la inteligencia deportiva a través de la educación.</p>
+  </footer>
+
+  <script>
+    function selectProfile(perfil, btn) {
+      // 1. Resetear estados: botones, tarjetas y detalles
+      document.querySelectorAll('.profile-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('recommended'));
+      document.querySelectorAll('.course-details').forEach(d => d.style.display = 'none');
+
+      // 2. Activar botón actual
+      btn.classList.add('active');
+
+      // 3. Activar tarjeta y mostrar su enfoque educativo automáticamente
+      const tarjeta = document.getElementById('curso-' + perfil);
+      const detalle = document.getElementById('details-' + perfil);
+
+      if (tarjeta && detalle) {
+          tarjeta.classList.add('recommended');
+          detalle.style.display = 'block';
+          
+          // 4. Scroll suave hacia la tarjeta seleccionada
+          setTimeout(() => {
+            tarjeta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 100);
+      }
+      
+      // Guardar en localStorage para persistencia
+      localStorage.setItem('dataPlay_perfil', perfil);
+    }
+  </script>
 </body>
 </html>

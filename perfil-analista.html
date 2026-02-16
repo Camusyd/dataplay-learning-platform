@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Especialización: Sports Data Scientist | DataPlay</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Orbitron:wght@400;700&family=Fira+Code:wght@400&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #080808;
+      color: #fff;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* --- Hero Sci-Fi --- */
+    .hero-spec {
+      padding: 12rem 2rem 5rem;
+      text-align: center;
+      background: radial-gradient(circle at center, rgba(0, 255, 204, 0.08) 0%, transparent 80%);
+    }
+
+    .hero-spec h1 {
+      font-size: 2.5rem;
+      color: #00ffcc;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    /* --- Grid de Contenido --- */
+    .content-section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 2rem 6rem;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .content-section { grid-template-columns: 1fr; }
+    }
+
+    /* --- Consola de Código Simulada --- */
+    .code-window {
+      background: #121212;
+      border-radius: 10px;
+      border: 1px solid #333;
+      overflow: hidden;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+    }
+
+    .code-header {
+      background: #222;
+      padding: 10px 15px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .red { background: #ff5f56; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #27c93f; }
+
+    .code-content {
+      padding: 20px;
+      color: #dcdcaa;
+    }
+
+    .code-content span.keyword { color: #569cd6; }
+    .code-content span.func { color: #dcdcaa; }
+    .code-content span.comment { color: #6a9955; }
+
+    /* --- Bloques de texto --- */
+    .text-block h2 {
+      color: #00ffcc;
+      font-size: 1.8rem;
+      margin-bottom: 2rem;
+    }
+
+    .module-card {
+      margin-bottom: 2rem;
+      position: relative;
+      padding-left: 1.5rem;
+    }
+
+    .module-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #00ffcc, transparent);
+    }
+
+    .module-card h4 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    .module-card p {
+      color: #999;
+      font-size: 0.95rem;
+    }
+
+    /* --- CTA Pro --- */
+    .cta-analista {
+      text-align: center;
+      padding: 5rem 2rem;
+      background: #000;
+      border-top: 1px solid #1a1a1a;
+    }
+
+    .btn-pro {
+      display: inline-block;
+      padding: 1.2rem 3rem;
+      background: transparent;
+      border: 2px solid #00ffcc;
+      color: #00ffcc;
+      text-decoration: none;
+      font-weight: 700;
+      border-radius: 4px;
+      transition: 0.3s;
+      text-transform: uppercase;
+    }
+
+    .btn-pro:hover {
+      background: #00ffcc;
+      color: #000;
+      box-shadow: 0 0 30px rgba(0, 255, 204, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo" style="font-family: 'Orbitron', sans-serif; color: #00ffcc;">DataPlay</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="cursos.html">Cursos</a></li>
+      <li><a href="dashboard.html">Demo Dashboard</a></li>
+      <li><a href="contacto.html">Contacto</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero-spec">
+    <span style="color: #00ffcc; font-weight: 700; letter-spacing: 4px;">ROL: SPORTS DATA SCIENTIST</span>
+    <h1>Modelado Predictivo y Arquitectura de Datos</h1>
+    <p>Domina el lenguaje de la élite. Aprende a construir algoritmos que transforman el ruido estadístico en ventajas competitivas exponenciales.</p>
+  </header>
+
+  <section class="content-section">
+    <div class="text-block">
+      <h2>Ingeniería del Rendimiento</h2>
+      
+      <div class="module-card">
+        <h4>Machine Learning Aplicado</h4>
+        <p>Entrenamiento de modelos de regresión y redes neuronales para predecir la probabilidad de gol (xG) y resultados de mercado.</p>
+      </div>
+
+      <div class="module-card">
+        <h4>Clustering de Jugadores</h4>
+        <p>Uso de algoritmos no supervisados para agrupar perfiles de juego y encontrar sustitutos ideales basándose en similitud estadística pura.</p>
+      </div>
+
+      <div class="module-card">
+        <h4>Ingeniería de APIs y ETL</h4>
+        <p>Extracción, transformación y carga de datos masivos desde proveedores como StatsBomb, Opta y Wyscout usando Python y SQL.</p>
+      </div>
+    </div>
+
+    <div class="code-window">
+      <div class="code-header">
+        <div class="dot red"></div>
+        <div class="dot yellow"></div>
+        <div class="dot green"></div>
+      </div>
+      <div class="code-content">
+        <span class="comment"># Predicción de Rendimiento DataPlay</span><br>
+        <span class="keyword">import</span> pandas <span class="keyword">as</span> pd<br>
+        <span class="keyword">from</span> sklearn.cluster <span class="keyword">import</span> KMeans<br><br>
+        <span class="keyword">def</span> <span class="func">analizar_talento</span>(data):<br>
+        &nbsp;&nbsp;model = <span class="func">KMeans</span>(n_clusters=5)<br>
+        &nbsp;&nbsp;clusters = model.<span class="func">fit_predict</span>(data)<br>
+        &nbsp;&nbsp;<span class="keyword">return</span> clusters<br><br>
+        <span class="comment">// Analizando Big Data...</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-analista">
+    <h2>¿Estás listo para codificar el futuro?</h2>
+    <p style="margin-bottom: 2.5rem; color: #666;">Acceso a entornos de programación reales y mentoría de ingenieros de datos del sector.</p>
+    <a href="contacto.html" class="btn-pro">Postular a la Especialización</a>
+    <a href="cursos.html" style="display: block; margin-top: 2rem; color: #00ffcc; text-decoration: none; font-size: 0.9rem;">← Volver a especializaciones</a>
+  </section>
+
+  <footer style="text-align: center; padding: 4rem; opacity: 0.4; font-size: 0.75rem;">
+    <p>&copy; 2025 DataPlay - Labs. Code is the game.</p>
+  </footer>
+
+</body>
+</html>
