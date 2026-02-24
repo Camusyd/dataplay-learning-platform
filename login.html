@@ -126,7 +126,7 @@
             <p class="toggle-link" onclick="toggleForm()">¿Nuevo en la plataforma? <span>Regístrate</span></p>
         </div>
 
-        <div id="register-form">
+        <div id="register-form" style="display: none;">
             <h2>CREAR CUENTA</h2>
             <div class="input-group">
                 <label>Nombre Completo</label>
@@ -154,8 +154,36 @@
     </div>
 
     <script>
-        /* --- LÓGICA DE DATOS --- */
+        /* --- 1. LÓGICA DE DATOS (SIEMBRA AUTOMÁTICA) --- */
         
+        document.addEventListener("DOMContentLoaded", () => {
+            let db = JSON.parse(localStorage.getItem("dataplay_db")) || [];
+            
+            // Definimos los usuarios vitales que deben existir siempre
+            const usuariosSemilla = [
+                { id: 101, nombre: "Admin Sistema", user: "admin@dataplay.com", pass: "admin123", rol: "admin", estado: "Activo" },
+                { id: 102, nombre: "Profesor Demo", user: "profe@dataplay.com", pass: "profe123", rol: "profesor", estado: "Activo" },
+                { id: 103, nombre: "Alumno Prueba", user: "alumno@dataplay.com", pass: "alumno123", rol: "estudiante", estado: "Activo" }
+            ];
+
+            let cambios = false;
+
+            usuariosSemilla.forEach(semilla => {
+                // Verificamos si el correo ya existe
+                if (!db.some(u => u.user === semilla.user)) {
+                    db.push(semilla);
+                    cambios = true;
+                    console.log("Inyectando usuario esencial: " + semilla.user);
+                }
+            });
+
+            if (cambios) {
+                localStorage.setItem("dataplay_db", JSON.stringify(db));
+            }
+        });
+
+        /* --- 2. FUNCIONES DE AUTENTICACIÓN --- */
+
         function validarLogin(email, pass) {
             const db = JSON.parse(localStorage.getItem("dataplay_db")) || [];
             const usuario = db.find(u => u.user === email && u.pass === pass);
@@ -196,7 +224,7 @@
             return { success: true, msg: "Cuenta creada con éxito." };
         }
 
-        /* --- CONTROL DE INTERFAZ --- */
+        /* --- 3. CONTROL DE INTERFAZ --- */
 
         function toggleForm() {
             const login = document.getElementById('login-form');
@@ -225,7 +253,7 @@
             const res = validarLogin(email, pass);
 
             if (res.success) {
-                // REDIRECCIONES CORREGIDAS
+                // REDIRECCIONES SEGÚN ROL ACADÉMICO
                 switch(res.rol) {
                     case 'admin':
                         window.location.href = "admin.html";
