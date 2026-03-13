@@ -1,117 +1,86 @@
-# 🏀 DataPlay App
+# 🏀 DataPlay: Ecosistema de Analítica Deportiva e Inteligencia de Datos
 
-**DataPlay** es una plataforma web que fusiona **analítica deportiva**, **educación tecnológica** y **visualización interactiva** para ofrecer una experiencia integral sobre el rendimiento ofensivo de jugadores de la NBA. Este proyecto está compuesto por:
-
-- Un **sitio web educativo** con información sobre cursos, formularios de contacto, y navegación entre secciones.
-- Un **dashboard interactivo** construido con Python y Streamlit que analiza estadísticas reales conectadas a la NBA API.
+**DataPlay** es una plataforma de alta ingeniería diseñada para la democratización del análisis de datos en el baloncesto profesional. El proyecto integra una arquitectura de frontend moderna, un motor de procesamiento de datos en Python y una infraestructura de backend basada en la nube (Supabase) para ofrecer una experiencia de usuario segura, escalable y basada en métricas reales.
 
 ---
 
-## 🌐 Demo en Vivo
+## 🌐 Plataforma Operativa
 
-- 🔗 Sitio Web: [https://camusyd.github.io/dataplay_app](https://camusyd.github.io/dataplay_app)
-- 📊 Dashboard Interactivo: [https://nba-dashboard-camusyd.streamlit.app](https://nba-dashboard-camusyd.streamlit.app)
-
----
-
-## 🧱 Contenido del Proyecto
-
-### 🔹 Sitio Web (Frontend - HTML/CSS)
-
-Estructurado como una SPA ligera en HTML/CSS, el sitio presenta:
-
-| Archivo             | Descripción |
-|---------------------|-------------|
-| `index.html`        | Página principal con introducción, navegación, y CTA a los cursos. |
-| `cursos.html`       | Detalles de cursos relacionados con analítica deportiva. |
-| `dashboard.html`    | Página que incrusta el dashboard vía iframe y ofrece botón de redirección. |
-| `contacto.html`     | Formulario funcional de contacto con campos estándar. |
-| `gracias.html`      | Mensaje de agradecimiento tras envío del formulario. |
-| `privacidad.html`   | Política de privacidad de la plataforma. |
-| `terminos.html`     | Términos y condiciones del servicio. |
-| `styles.css`        | Estilos generales del sitio. |
-| `script.js`         | Scripts de interactividad (opcional). |
-
-> ✅ Compatible con GitHub Pages para despliegue gratuito.
+* 🔗 **Interfaz de Usuario (Frontend):** [https://camusyd.github.io/dataplay-learning-platform/](https://camusyd.github.io/dataplay-learning-platform/)
+* 📊 **Centro de Analítica (Dashboard):** [https://nba-dashboard-camusyd.streamlit.app](https://nba-dashboard-camusyd.streamlit.app)
 
 ---
 
-### 🔹 Dashboard Interactivo (Python + Streamlit)
+## 🎯 Arquitectura del Sistema
 
-Aplicación desarrollada en `Streamlit`, conectada a la `nba_api`, con visualización y exportación de datos ofensivos de jugadores.
+El ecosistema DataPlay se basa en un modelo de tres capas para garantizar la modularidad y el rendimiento:
 
-#### Funcionalidades:
+### 1. Capa de Presentación (Frontend)
+Desarrollada bajo estándares de **HTML5, CSS3 y JavaScript**, con un enfoque de diseño *High-Tech* optimizado para el análisis de datos.
+* **Diseño Responsivo:** Adaptabilidad total a dispositivos móviles y de escritorio.
+* **Estilo Visual:** Estética inspirada en videojuegos retro y estilos deportivos, con fondos oscuros y acentos en verde neón/azul eléctrico.
 
-- **Visualizaciones clave**:
-  - Top 15 en Puntos por Partido (PTS)
-  - Asistencias por Partido (AST)
-  - Triples anotados (FG3M)
-  - Minutos vs FG% (scatter plot)
-- **Filtros dinámicos**:
-  - Temporada
-  - Tipo de Temporada: Regular / Playoffs
-  - Jugador
-  - Equipo
-  - Posición
-- **Exportaciones**:
-  - CSV con datos filtrados
-  - PDF con resumen visual
+### 2. Capa de Datos y Persistencia (BaaS)
+La plataforma utiliza **Supabase** para robustecer la integridad de la información:
+* **Base de Datos Relacional:** Motor **PostgreSQL** para perfiles de usuario y registros.
+* **Autenticación (Supabase Auth):** Gestión segura de credenciales mediante JWT.
+* **Formularios:** Uso complementario de *FormSubmit* para captación rápida de leads sin backend propio.
 
-#### Archivos relevantes:
-
-| Archivo           | Descripción |
-|-------------------|-------------|
-| `app.py`          | Código principal del dashboard con Streamlit (versión estable). |
-| `shinyapp.py`     | Variante alternativa en exploración con Shiny para Python. |
-| `requirements.txt`| Lista de dependencias del entorno. |
-
-> 📎 La aplicación está alojada en **Streamlit Cloud**, accesible públicamente.
+### 3. Capa Analítica (Data Science)
+Motor de procesamiento avanzado en **Python 3.12**:
+* **Ingesta:** Conexión en tiempo real con la `nba_api`.
+* **Procesamiento ETL:** Uso de `Pandas` para la limpieza y carga de datos.
+* **Visualización:** Gráficos interactivos mediante `Plotly` y `Streamlit`.
 
 ---
 
-### 🔹 Dashboard Interactivo
-- Embebido en la web mediante `<iframe>`.
-- Construido en Python con Dash y Streamlit.
-- Basado en datos reales obtenidos vía `nba_api`.
+## 🧱 Estructura y Contenido
+
+### 🔹 Módulos del Sitio Web (Frontend)
+| Archivo | Descripción |
+| :--- | :--- |
+| `index.html` | Home con arquitectura de navegación y CTA. |
+| `login.html` | Módulo de autenticación vinculado a Supabase. |
+| `admin.html` | Panel de gestión administrativa y control de KPIs. |
+| `cursos.html` | Detalles de formación en analítica deportiva. |
+| `dashboard.html` | Contenedor para el dashboard embebido vía `<iframe>`. |
+| `contacto.html` | Formulario funcional de contacto. |
+| `styles.css` | Framework visual (Tipografías: Orbitron & Montserrat). |
+
+### 🔹 Motor de Analítica (Python + Streamlit)
+| Archivo | Descripción |
+| :--- | :--- |
+| `app.py` | Lógica de procesamiento y renderizado estable. |
+| `shinyapp.py` | Variante experimental con Shiny para Python. |
+| `requirements.txt` | Gestión de dependencias técnicas. |
+
+**Funcionalidades del Dashboard:**
+* **Visualizaciones:** Top 15 PTS, AST, FG3M y análisis de correlación Minutos vs FG%.
+* **Filtros Dinámicos:** Temporada, equipo, jugador y posición.
+* **Exportación:** Generación de reportes en CSV y PDF.
 
 ---
 
-## 💻 Tecnologías Usadas
+## 🛠️ Stack Tecnológico
 
-### Frontend
-- HTML5 + CSS3 + JavaScript
-- FormSubmit (para envío de formularios sin backend)
-
-### Backend / Visualizaciones
-- Python 3.12
-- Dash
-- Plotly
-- Streamlit
-- nba_api (extracción de datos NBA)
+* **Frontend:** HTML5, CSS3, JavaScript (Vanilla).
+* **Backend & DB:** Supabase (PostgreSQL).
+* **Data Science:** Python 3.12, Pandas, Plotly, Streamlit, nba_api.
+* **Despliegue:** GitHub Pages / Streamlit Cloud.
+* **Versionamiento:** Git / GitHub (CI/CD).
 
 ---
-
-## 🎨 Estilo Visual
-
-- 🎮 Inspirado en videojuegos retro y estilos deportivos.
-- 🖤 Fondo oscuro (negro suave)
-- 💚💙 Detalles en verde neón y azul eléctrico
-- ✍️ Tipografías: Orbitron y Montserrat
-- ✨ Animaciones suaves al pasar el mouse por botones y secciones
-
----
-
 
 ## ⚙️ Instalación Local
 
 ### Requisitos
-- Python 3.9+
-- pip
+* Python 3.9+
+* Gestor de paquetes `pip`
 
-### 1. Clonar el repositorio
-
-```bash
-git clone https://github.com/Camusyd/dataplay_app.git
-cd dataplay_app
+### Pasos
+1. **Clonar el repositorio:**
+   ```bash
+   git clone [https://github.com/Camusyd/dataplay-learning-platform.git](https://github.com/Camusyd/dataplay-learning-platform.git) 
+   cd dataplay-learning-platform
 
 
