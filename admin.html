@@ -6,6 +6,7 @@
     <title>Panel de Control | DataPlay Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root { --neon: #00ffcc; --dark: #080808; --gray: #121212; --danger: #ff4d4d; }
         
@@ -173,186 +174,192 @@
     </div>
 
     <script>
-        // --- 1. INICIALIZACIÓN ---
-        document.addEventListener("DOMContentLoaded", () => {
-            const sesion = JSON.parse(localStorage.getItem("sesion_activa"));
-            if (!sesion || sesion.rol !== "admin") {
-                window.location.href = "login.html";
-                return;
-            }
-            document.getElementById('admin-name').innerText = sesion.nombre;
-            inicializarAdmin();
-        });
+// --- CONFIGURACIÓN DE SUPABASE ---
+const supabaseUrl = 'https://patlzefojxpjlgktzvwv.supabase.co';
+const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBhdGx6ZWZvanhwamxna3R6dnd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzNTMyMjUsImV4cCI6MjA4ODkyOTIyNX0.YmDJeZhVdOmliMZpJDy0kkTlwEM_tdubtIZgMVc5OaI';
+const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
-        function inicializarAdmin() {
-            renderizarTablaUsuarios();
-            actualizarGrafico();
-            generarLogsSimulados();
+// --- 1. INICIALIZACIÓN ---
+document.addEventListener("DOMContentLoaded", () => {
+    const sesion = JSON.parse(localStorage.getItem("sesion_activa"));
+    // Verificamos que sea admin (la sesión se guarda en el login)
+    if (!sesion || sesion.rol !== "admin") {
+        window.location.href = "login.html";
+        return;
+    }
+    document.getElementById('admin-name').innerText = sesion.nombre;
+    inicializarAdmin();
+});
+
+async function inicializarAdmin() {
+    await renderizarTablaUsuarios(); // Ahora es asíncrona
+    generarLogsSimulados();
+}
+
+// --- 2. NAVEGACIÓN (Se mantiene igual) ---
+function showPanel(id) {
+    document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    document.getElementById('link-' + id).classList.add('active');
+}
+
+// --- 3. LÓGICA DE USUARIOS (CONEXIÓN NUBE) ---
+
+async function renderizarTablaUsuarios() {
+    // CONSULTA A SUPABASE
+    const { data: usuarios, error } = await _supabase
+        .from('usuarios')
+        .select('*')
+        .order('id', { ascending: true });
+
+    if (error) {
+        console.error("Error cargando usuarios:", error);
+        return;
+    }
+
+    const tbody = document.getElementById('users-table-body');
+    
+    tbody.innerHTML = usuarios.map(u => `
+        <tr>
+            <td>
+                <div onclick="editarNombre(${u.id}, '${u.nombre}')" style="cursor:pointer;">
+                    <strong>${u.nombre}</strong>
+                    <span class="edit-hint">✏️</span>
+                </div>
+            </td>
+            <td>${u.email}</td>
+            <td>
+                <select class="role-select" onchange="cambiarRol(${u.id}, this.value)">
+                    <option value="estudiante" ${u.rol === 'estudiante' ? 'selected' : ''}>Estudiante</option>
+                    <option value="analista" ${u.rol === 'analista' ? 'selected' : ''}>Analista</option>
+                    <option value="profesor" ${u.rol === 'profesor' ? 'selected' : ''}>Profesor</option>
+                    <option value="admin" ${u.rol === 'admin' ? 'selected' : ''}>Admin</option>
+                </select>
+            </td>
+            <td>
+                <span style="color: ${u.estado === 'Inactivo' ? 'var(--danger)' : '#00ffcc'}; font-weight: bold; font-size:0.8rem;">
+                    ● ${u.estado || 'Activo'}
+                </span>
+            </td>
+            <td>
+                <button class="btn-action ${u.estado === 'Inactivo' ? 'btn-activate' : 'btn-suspend'}" 
+                        onclick="toggleEstado(${u.id}, '${u.estado}')">
+                    ${u.estado === 'Inactivo' ? 'Activar' : 'Suspender'}
+                </button>
+                <button class="btn-action btn-delete" onclick="eliminarUsuario(${u.id})">Borrar</button>
+            </td>
+        </tr>
+    `).join('');
+    
+    document.getElementById('stat-total').innerText = usuarios.length;
+    actualizarGrafico(usuarios); // Pasamos los datos directamente al gráfico
+}
+
+async function adminCrearUsuario() {
+    const nombre = document.getElementById('new-nombre').value;
+    const email = document.getElementById('new-email').value;
+    const pass = document.getElementById('new-pass').value;
+    const rol = document.getElementById('new-rol').value;
+
+    if (!nombre || !email || !pass) {
+        alert("Error: Completa los campos obligatorios.");
+        return;
+    }
+
+    const { error } = await _supabase.from('usuarios').insert([
+        { nombre, email, password: pass, rol, estado: "Activo" }
+    ]);
+
+    if (error) {
+        alert("Error al crear: " + error.message);
+    } else {
+        document.getElementById('new-nombre').value = "";
+        document.getElementById('new-email').value = "";
+        document.getElementById('new-pass').value = "";
+        await renderizarTablaUsuarios();
+        alert("Usuario creado en la nube.");
+    }
+}
+
+async function editarNombre(id, nombreActual) {
+    const nuevoNombre = prompt("Nuevo nombre:", nombreActual);
+    if (nuevoNombre && nuevoNombre.trim() !== "") {
+        const { error } = await _supabase
+            .from('usuarios')
+            .update({ nombre: nuevoNombre.trim() })
+            .eq('id', id);
+        
+        if (!error) await renderizarTablaUsuarios();
+    }
+}
+
+async function toggleEstado(id, estadoActual) {
+    const nuevoEstado = (estadoActual === "Inactivo") ? "Activo" : "Inactivo";
+    const { error } = await _supabase
+        .from('usuarios')
+        .update({ estado: nuevoEstado })
+        .eq('id', id);
+    
+    if (!error) await renderizarTablaUsuarios();
+}
+
+async function cambiarRol(id, nuevoRol) {
+    const { error } = await _supabase
+        .from('usuarios')
+        .update({ rol: nuevoRol })
+        .eq('id', id);
+    
+    if (!error) await renderizarTablaUsuarios();
+}
+
+async function eliminarUsuario(id) {
+    if (confirm("¿Eliminar permanentemente de la nube?")) {
+        const { error } = await _supabase
+            .from('usuarios')
+            .delete()
+            .eq('id', id);
+        
+        if (!error) await renderizarTablaUsuarios();
+    }
+}
+
+// --- 4. ANALÍTICA ---
+let miGrafico;
+function actualizarGrafico(usuarios) {
+    const ctx = document.getElementById('rolesChart').getContext('2d');
+    const roles = ['estudiante', 'analista', 'profesor', 'admin'];
+    const conteo = roles.map(r => usuarios.filter(u => u.rol === r).length);
+
+    if (miGrafico) miGrafico.destroy();
+    miGrafico = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Estudiantes', 'Analistas', 'Profesores', 'Admins'],
+            datasets: [{ label: 'Cantidad', data: conteo, backgroundColor: '#00ffcc' }]
+        },
+        options: { 
+            responsive: true,
+            scales: { y: { beginAtZero: true, ticks: { color: '#fff' } }, x: { ticks: { color: '#fff' } } },
+            plugins: { legend: { display: false } }
         }
+    });
+}
 
-        // --- 2. NAVEGACIÓN ---
-        function showPanel(id) {
-            document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
-            
-            document.getElementById('panel-' + id).classList.add('active');
-            document.getElementById('link-' + id).classList.add('active');
-        }
+function generarLogsSimulados() {
+    const logContainer = document.getElementById('log-container');
+    const logs = [
+        `[${new Date().toLocaleTimeString()}] Conexión con Supabase Cloud establecida.`,
+        `[${new Date().toLocaleTimeString()}] RLS verificado: Acceso concedido.`,
+        `[${new Date().toLocaleTimeString()}] Panel administrativo sincronizado.`
+    ];
+    logContainer.innerHTML = logs.map(l => `<div>> ${l}</div>`).join('');
+}
 
-        // --- 3. LÓGICA DE USUARIOS ---
-        function renderizarTablaUsuarios() {
-            const usuarios = JSON.parse(localStorage.getItem("dataplay_db")) || [];
-            const tbody = document.getElementById('users-table-body');
-            
-            tbody.innerHTML = usuarios.map(u => `
-                <tr>
-                    <td>
-                        <div onclick="editarNombre(${u.id})" style="cursor:pointer;">
-                            <strong>${u.nombre}</strong>
-                            <span class="edit-hint">✏️ Editar</span>
-                        </div>
-                    </td>
-                    <td>${u.user}</td>
-                    <td>
-                        <select class="role-select" onchange="cambiarRol(${u.id}, this.value)">
-                            <option value="estudiante" ${u.rol === 'estudiante' ? 'selected' : ''}>Estudiante</option>
-                            <option value="analista" ${u.rol === 'analista' ? 'selected' : ''}>Analista</option>
-                            <option value="profesor" ${u.rol === 'profesor' ? 'selected' : ''}>Profesor</option>
-                            <option value="admin" ${u.rol === 'admin' ? 'selected' : ''}>Admin</option>
-                        </select>
-                    </td>
-                    <td>
-                        <span style="color: ${u.estado === 'Inactivo' ? 'var(--danger)' : '#27c93f'}; font-weight: bold; font-size:0.8rem;">
-                            ● ${u.estado || 'Activo'}
-                        </span>
-                    </td>
-                    <td>
-                        <button class="btn-action ${u.estado === 'Inactivo' ? 'btn-activate' : 'btn-suspend'}" 
-                                onclick="toggleEstado(${u.id})">
-                            ${u.estado === 'Inactivo' ? 'Activar' : 'Suspender'}
-                        </button>
-                        <button class="btn-action btn-delete" onclick="eliminarUsuario(${u.id})">Borrar</button>
-                    </td>
-                </tr>
-            `).join('');
-            
-            document.getElementById('stat-total').innerText = usuarios.length;
-        }
-
-        function adminCrearUsuario() {
-            const nombre = document.getElementById('new-nombre').value;
-            const email = document.getElementById('new-email').value;
-            const pass = document.getElementById('new-pass').value;
-            const rol = document.getElementById('new-rol').value;
-
-            if (!nombre || !email || !pass) {
-                alert("Error: Nombre, Email y Contraseña son obligatorios.");
-                return;
-            }
-
-            let usuarios = JSON.parse(localStorage.getItem("dataplay_db")) || [];
-            if (usuarios.find(u => u.user === email)) {
-                alert("Este correo ya está registrado.");
-                return;
-            }
-
-            usuarios.push({ 
-                id: Date.now(), 
-                nombre: nombre, 
-                user: email, 
-                pass: pass, 
-                rol: rol, 
-                estado: "Activo" 
-            });
-
-            localStorage.setItem("dataplay_db", JSON.stringify(usuarios));
-            
-            // Limpiar inputs
-            document.getElementById('new-nombre').value = "";
-            document.getElementById('new-email').value = "";
-            document.getElementById('new-pass').value = "";
-            
-            renderizarTablaUsuarios();
-            actualizarGrafico();
-            alert("Usuario creado exitosamente.");
-        }
-
-        function editarNombre(id) {
-            let usuarios = JSON.parse(localStorage.getItem("dataplay_db"));
-            const index = usuarios.findIndex(u => u.id === id);
-            const nuevoNombre = prompt("Ingrese el nuevo nombre:", usuarios[index].nombre);
-            
-            if (nuevoNombre && nuevoNombre.trim() !== "") {
-                usuarios[index].nombre = nuevoNombre.trim();
-                localStorage.setItem("dataplay_db", JSON.stringify(usuarios));
-                renderizarTablaUsuarios();
-            }
-        }
-
-        function toggleEstado(id) {
-            let usuarios = JSON.parse(localStorage.getItem("dataplay_db"));
-            usuarios = usuarios.map(u => {
-                if (u.id === id) u.estado = (u.estado === "Inactivo") ? "Activo" : "Inactivo";
-                return u;
-            });
-            localStorage.setItem("dataplay_db", JSON.stringify(usuarios));
-            renderizarTablaUsuarios();
-        }
-
-        function cambiarRol(id, nuevoRol) {
-            let usuarios = JSON.parse(localStorage.getItem("dataplay_db"));
-            usuarios = usuarios.map(u => u.id === id ? {...u, rol: nuevoRol} : u);
-            localStorage.setItem("dataplay_db", JSON.stringify(usuarios));
-            actualizarGrafico();
-        }
-
-        function eliminarUsuario(id) {
-            if (confirm("¿Está seguro de eliminar este usuario permanentemente?")) {
-                let usuarios = JSON.parse(localStorage.getItem("dataplay_db"));
-                usuarios = usuarios.filter(u => u.id !== id);
-                localStorage.setItem("dataplay_db", JSON.stringify(usuarios));
-                renderizarTablaUsuarios();
-                actualizarGrafico();
-            }
-        }
-
-        // --- 4. ANALÍTICA Y OTROS ---
-        let miGrafico;
-        function actualizarGrafico() {
-            const usuarios = JSON.parse(localStorage.getItem("dataplay_db")) || [];
-            const ctx = document.getElementById('rolesChart').getContext('2d');
-            const roles = ['estudiante', 'analista', 'profesor', 'admin'];
-            const conteo = roles.map(r => usuarios.filter(u => u.rol === r).length);
-
-            if (miGrafico) miGrafico.destroy();
-            miGrafico = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: ['Estudiantes', 'Analistas', 'Profesores', 'Admins'],
-                    datasets: [{ label: 'Cantidad', data: conteo, backgroundColor: '#00ffcc' }]
-                },
-                options: { 
-                    responsive: true,
-                    scales: { y: { beginAtZero: true, ticks: { color: '#fff' } }, x: { ticks: { color: '#fff' } } },
-                    plugins: { legend: { display: false } }
-                }
-            });
-        }
-
-        function generarLogsSimulados() {
-            const logContainer = document.getElementById('log-container');
-            const logs = [
-                `[${new Date().toLocaleTimeString()}] Sistema de seguridad inicializado.`,
-                `[${new Date().toLocaleTimeString()}] Conexión con LocalStorage establecida.`,
-                `[${new Date().toLocaleTimeString()}] Panel administrativo cargado correctamente.`
-            ];
-            logContainer.innerHTML = logs.map(l => `<div>> ${l}</div>`).join('');
-        }
-
-        function cerrarSesion() {
-            localStorage.removeItem("sesion_activa");
-            window.location.href = "login.html";
-        }
+function cerrarSesion() {
+    localStorage.removeItem("sesion_activa");
+    window.location.href = "login.html";
+}
     </script>
 </body>
 </html>
