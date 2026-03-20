@@ -258,7 +258,7 @@ async function handleLogin() {
         switch(res.rol) {
             case 'admin': window.location.href = "admin.html"; break;
             case 'profesor': window.location.href = "profesor.html"; break;
-            case 'estudiante': window.location.href = "estudiante.html"; break;
+            case 'estudiante': window.location.href = "home_estudiante.html"; break;
             default: mostrarError("Error: Rol no reconocido.");
         }
     } else {

@@ -8,73 +8,95 @@
     
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
     <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+    :root { 
+        --neon: #00ffcc; 
+        --dark: #080808; 
+        --gray-deep: #121212; 
+        --gray-light: #1a1a1a;
+        --border: #222; 
+        --text-dim: #888;
+    }
+    
+    body { 
+        font-family: 'Montserrat', sans-serif; 
+        background-color: var(--dark); 
+        color: white; margin: 0; font-size: 14px;
+        overflow-x: hidden;
+    }
 
-    <style>
-        :root { 
-            --neon: #00ffcc; 
-            --dark: #080808; 
-            --gray-deep: #121212; 
-            --gray-light: #1a1a1a;
-            --border: #222; 
-            --text-dim: #888;
-        }
-        
-        body { 
-            font-family: 'Montserrat', sans-serif; 
-            background-color: var(--dark); 
-            color: white; margin: 0; font-size: 14px;
-        }
+    /* --- LÓGICA DE PANELES (CRÍTICO) --- */
+    .section-panel {
+        display: none; 
+        opacity: 0;
+        visibility: hidden;
+    }
 
-        .ql-toolbar { background: #eee !important; border-radius: 8px 8px 0 0 !important; }
-        .ql-container { background: #fff !important; color: #000 !important; border-radius: 0 0 8px 8px !important; min-height: 200px; }
+    /* Solo se muestra el que tiene la clase active */
+    .section-panel.active {
+        display: block !important;
+        opacity: 1;
+        visibility: visible;
+        animation: fadeIn 0.4s ease-in-out;
+    }
 
-        .navbar {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 40px; background: rgba(0, 0, 0, 0.95);
-            border-bottom: 1px solid rgba(0, 255, 204, 0.1); position: sticky; top: 0; z-index: 1000;
-        }
-        .navbar .logo a { font-family: 'Orbitron'; color: var(--neon); font-size: 1.2rem; text-decoration: none; font-weight: bold; }
+    /* --- COMPONENTES DE INTERFAZ --- */
+    .navbar {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 10px 40px; background: rgba(0, 0, 0, 0.95);
+        border-bottom: 1px solid rgba(0, 255, 204, 0.1); position: sticky; top: 0; z-index: 1000;
+    }
+    .navbar .logo a { font-family: 'Orbitron'; color: var(--neon); font-size: 1.2rem; text-decoration: none; font-weight: bold; }
 
-        .professor-wrapper { display: flex; height: calc(100vh - 55px); }
+    .professor-wrapper { display: flex; height: calc(100vh - 55px); }
 
-        .sidebar { width: 220px; background: var(--gray-deep); border-right: 1px solid var(--border); padding: 20px; }
-        .sidebar nav a { 
-            display: block; color: var(--text-dim); text-decoration: none; padding: 12px; 
-            border-radius: 6px; margin-bottom: 5px; transition: 0.2s; cursor: pointer; font-size: 0.85rem;
-        }
-        .sidebar nav a:hover { background: #1a1a1a; color: white; }
-        .sidebar nav a.active { background: rgba(0, 255, 204, 0.1); color: var(--neon); font-weight: 600; border-left: 3px solid var(--neon); }
+    .sidebar { width: 220px; background: var(--gray-deep); border-right: 1px solid var(--border); padding: 20px; }
+    .sidebar nav a { 
+        display: block; color: var(--text-dim); text-decoration: none; padding: 12px; 
+        border-radius: 6px; margin-bottom: 5px; transition: 0.2s; cursor: pointer; font-size: 0.85rem;
+    }
+    .sidebar nav a:hover { background: #1a1a1a; color: white; }
+    .sidebar nav a.active { background: rgba(0, 255, 204, 0.1); color: var(--neon); font-weight: 600; border-left: 3px solid var(--neon); }
 
-        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
-        .section-panel { display: none; max-width: 1200px; margin: 0 auto; }
-        .section-panel.active { display: block; animation: fadeIn 0.3s ease; }
+    .main-content { flex: 1; padding: 30px; overflow-y: auto; background: var(--dark); }
 
-        .card { background: var(--gray-deep); padding: 20px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; }
-        
-        .btn-primary { 
-            background: var(--neon); color: black; border: none; padding: 10px 20px; 
-            border-radius: 6px; font-family: 'Orbitron'; cursor: pointer; font-weight: bold; font-size: 0.8rem;
-        }
-        .btn-mini { background: #222; border: none; color: white; cursor: pointer; padding: 6px 10px; border-radius: 4px; font-size: 0.7rem; }
-        
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px; }
-        label { display: block; font-size: 0.65rem; color: var(--neon); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 1px; }
-        input, select, textarea { 
-            width: 100%; padding: 10px; background: #000; border: 1px solid var(--border); 
-            color: white; border-radius: 6px; font-size: 0.85rem; box-sizing: border-box;
-        }
+    /* --- TABLAS Y CARDS --- */
+    .card { background: var(--gray-deep); padding: 20px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; }
+    
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; background: var(--gray-deep); border-radius: 8px; overflow: hidden; }
+    th { background: #000; color: var(--neon); font-family: 'Orbitron'; padding: 15px; text-transform: uppercase; font-size: 0.75rem; text-align: left; border-bottom: 2px solid var(--neon); }
+    td { padding: 15px; border-bottom: 1px solid #1a1a1a; font-size: 0.85rem; color: #eee; }
 
-        .lesson-row { 
-            display: flex; justify-content: space-between; align-items: center; 
-            background: #0a0a0a; padding: 12px 15px; border-radius: 8px; margin-bottom: 8px;
-            border: 1px solid #1a1a1a; transition: 0.3s;
-        }
-        .lesson-row:hover { border-color: var(--neon); }
+    /* --- FORMULARIOS Y BOTONES --- */
+    .btn-primary { 
+        background: var(--neon); color: black; border: none; padding: 10px 20px; 
+        border-radius: 6px; font-family: 'Orbitron'; cursor: pointer; font-weight: bold; font-size: 0.8rem;
+    }
+    .btn-mini { background: #222; border: 1px solid #444; color: white; cursor: pointer; padding: 6px 10px; border-radius: 4px; font-size: 0.7rem; transition: 0.3s; }
+    .btn-mini:hover { border-color: var(--neon); color: var(--neon); }
+    
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px; }
+    label { display: block; font-size: 0.65rem; color: var(--neon); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 1px; margin-top: 10px; }
+    input, select, textarea { 
+        width: 100%; padding: 10px; background: #000; border: 1px solid var(--border); 
+        color: white; border-radius: 6px; font-size: 0.85rem; box-sizing: border-box;
+    }
 
-        .platzi-frame { background: #000; border-radius: 10px; overflow: hidden; border: 1px solid #333; margin-top: 10px; }
-        
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    </style>
+    /* --- EDITOR QUILL --- */
+    .ql-toolbar { background: #eee !important; border-radius: 8px 8px 0 0 !important; }
+    .ql-container { background: #fff !important; color: #000 !important; border-radius: 0 0 8px 8px !important; min-height: 200px; }
+
+    /* --- ANIMACIONES --- */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    #panel-crear .card > input, 
+    #panel-crear .card > select {
+        margin-bottom: 10px;
+    }   
+
+    .platzi-frame { background: #000; border-radius: 10px; overflow: hidden; border: 1px solid #333; margin-top: 10px; }
+</style>
 </head>
 <body>
 
@@ -87,9 +109,11 @@
         <aside class="sidebar">
             <h2 style="font-family: 'Orbitron'; font-size: 0.7rem; color: #444; margin-bottom: 20px; letter-spacing: 2px;">PANEL DE CONTROL</h2>
             <nav>
-                <a onclick="showPanel('home')" id="link-home" class="active">🏠 Vista Alumno</a>
+                <a onclick="showPanel('home')" id="link-home" class="active">🏠 HOME</a>
                 <a onclick="showPanel('crear')" id="link-crear">➕ Publicar Contenido</a>
                 <a onclick="showPanel('modulos')" id="link-modulos">📚 Gestor de Módulos</a>
+                <a onclick="showPanel('gestion-cursos')" id="link-gestion-cursos">🎓 Creación de Cursos</a>
+                <a onclick="showPanel('estudiantes')" id="link-estudiantes">📊 Seguimiento Alumnos</a>
                 <a onclick="showPanel('evaluar')" id="link-evaluar">📝 Evaluar Entregas</a>
             </nav>
             <button onclick="cerrarSesion()" style="margin-top: 40px; width: 100%; background: none; border: 1px solid #333; color: #666; padding: 8px; cursor: pointer; border-radius: 5px; font-size: 0.7rem;">Cerrar Sesión</button>
@@ -97,21 +121,20 @@
 
         <main class="main-content">
             
-            <div id="panel-home" class="section-panel active">
-                <div id="home-default-view">
+        <div id="panel-home" class="section-panel active">
+            <div id="home-default-view">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                     <h1>Bienvenido, <span id="prof-name" style="color: var(--neon);">Docente</span></h1>
-                    <p style="color: var(--text-dim); margin-bottom: 30px;">Selecciona un módulo para previsualizar como alumno:</p>
-                    <div class="form-row">
-                        <div class="card" onclick="lanzarSimulador(1)" style="cursor:pointer; border-left: 4px solid var(--neon);">
-                            <h3 style="margin:0;">Módulo 1: Introducción</h3>
-                            <p id="count-mod1" style="color: var(--neon); font-size: 0.8rem;">0 lecciones</p>
-                        </div>
-                        <div class="card" onclick="lanzarSimulador(2)" style="cursor:pointer; border-left: 4px solid var(--neon);">
-                            <h3 style="margin:0;">Módulo 2: Avanzado</h3>
-                            <p id="count-mod2" style="color: var(--neon); font-size: 0.8rem;">0 lecciones</p>
-                        </div>
-                    </div>
+                    <button class="btn-mini" onclick="crearNuevoModulo()" style="border-color: var(--neon); color: var(--neon); padding: 5px 15px;">
+                        <i class="fas fa-plus"></i> + NUEVO MÓDULO
+                    </button>
                 </div>
+                
+                <p style="color: var(--text-dim); margin-bottom: 30px;">Selecciona un módulo para previsualizar como alumno:</p>
+                
+                <div id="modulos-container-cards" class="form-row" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+                    </div>
+            </div>
 
                 <div id="student-simulator" style="display:none;" class="platzi-frame">
                     <div style="background: #1a1a1a; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333;">
@@ -135,73 +158,122 @@
                 </div>
             </div>
 
-            <div id="panel-crear" class="section-panel">
-                <h1 id="form-title" style="font-size: 1.2rem; font-family: 'Orbitron';">Publicar Nuevo Material</h1>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
-                    <div class="card">
-                        <input type="hidden" id="edit-id" value="">
-                        <label>¿Qué vas a publicar?</label>
-                        <select id="lesson-type" onchange="toggleForm()">
-                            <option value="video">🎥 Video Clase (YouTube/Vimeo)</option>
-                            <option value="texto">📝 Artículo de Texto (Lectura)</option>
-                            <option value="python">🐍 Laboratorio Python (Colab)</option>
-                            <option value="examen">✍️ Examen / Quiz</option>
-                        </select>
+<div id="panel-crear" class="section-panel">
+    <h1 id="form-title" style="font-size: 1.2rem; font-family: 'Orbitron';">Publicar Nuevo Material</h1>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; width: 100%; box-sizing: border-box;">
+        
+        <div class="card" style="width: 100%; box-sizing: border-box;">
+            <input type="hidden" id="edit-id" value="">
+            
+            <label>¿Qué vas a publicar?</label>
+            <select id="lesson-type" onchange="toggleForm()">
+                <option value="video">🎥 Video Clase (YouTube/Vimeo)</option>
+                <option value="texto">📝 Artículo de Texto (Lectura)</option>
+                <option value="python">🐍 Laboratorio Python (Colab)</option>
+                <option value="examen">✍️ Examen / Quiz</option>
+            </select>
 
-                        <div class="form-row" style="margin-top:15px;">
-                            <div>
-                                <label>Módulo Destino</label>
-                                <select id="lesson-module">
-                                    <option value="1">Módulo 1</option>
-                                    <option value="2">Módulo 2</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label>Título de la Lección</label>
-                                <input type="text" id="lesson-title" placeholder="Ej: Intro a Pandas" oninput="syncPreview()">
-                            </div>
-                        </div>
+<div class="form-row" style="margin-top:15px;">
+    <div>
+        <label>Curso Destino</label>
+        <select id="lesson-course-select" onchange="cargarModulosPorCurso()">
+            </select>
+    </div>
 
-                        <div id="form-video">
-                            <label>URL del Video</label>
-                            <input type="text" id="lesson-link" placeholder="https://www.youtube.com/watch?v=..." oninput="syncPreview()">
-                        </div>
+<div>
+    <label>Módulo Destino</label>
+    <div style="display: flex; gap: 5px;">
+        <select id="lesson-module" style="flex: 1;">
+            <option value="">Selecciona un módulo...</option>
+        </select>
+        <button type="button" onclick="crearModuloRapido()" class="btn-mini" style="background: var(--neon); color: #000; font-weight: bold; width: 40px; border: none; border-radius: 5px;">
+            <i class="fas fa-plus"></i>
+        </button>
+    </div>
+</div>
 
-                        <div id="form-articulo" style="display:none; margin-top: 15px;">
-                            <label id="label-editor">Cuerpo del Artículo</label>
-                            <div id="editor-container"></div>
-                        </div>
+</div>
 
-                        <div id="form-python" style="display:none; margin-top: 15px;">
-                            <label>Instrucciones para el Alumno</label>
-                            <textarea id="python-instructions" rows="4" placeholder="Describe qué debe hacer el alumno..." oninput="syncPreview()"></textarea>
-                            <label style="margin-top:10px;">Enlace de Google Colab (Compartido)</label>
-                            <input type="text" id="python-link" placeholder="https://colab.research.google.com/..." oninput="syncPreview()">
-                        </div>
-
-                        <label style="margin-top:15px;">Resumen / Descripción corta</label>
-                        <textarea id="lesson-desc" rows="2" oninput="syncPreview()"></textarea>
-
-                        <button id="btn-publicar" class="btn-primary" onclick="publicarMaterial()" style="width:100%; margin-top:20px;">PUBLICAR AHORA</button>
-                    </div>
-
-                    <div>
-                        <label>Vista previa rápida</label>
-                        <div class="platzi-frame" style="height: 400px; background: #000; overflow-y: auto;">
-                            <div id="player-preview" style="min-height: 200px;"></div>
-                            <div style="padding: 15px; background: #0c0c0c;">
-                                <h4 id="preview-title" style="margin:0; color: var(--neon);">Título...</h4>
-                                <p id="preview-desc" style="font-size: 0.75rem; color: #888;"></p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div style="margin-top: 15px;">
+                <label>Título de la Lección</label>
+                <input type="text" id="lesson-title" placeholder="Ej: Intro a Pandas" oninput="syncPreview()" style="width: 100%; box-sizing: border-box;">
             </div>
 
-            <div id="panel-modulos" class="section-panel">
-                <h1 style="font-size: 1.2rem; font-family: 'Orbitron';">Gestor de Currícula</h1>
-                <p style="color: var(--text-dim);">Organiza tus lecciones con las flechas o edítalas.</p>
-                <div id="lista-gestion-modulos"></div>
+            <div id="form-video">
+                <label>URL del Video</label>
+                <input type="text" id="lesson-link" placeholder="https://www.youtube.com/watch?v=..." oninput="syncPreview()">
+            </div>
+
+            <div id="form-articulo" style="display:none; margin-top: 15px;">
+                <label id="label-editor">Cuerpo del Artículo</label>
+                <div id="editor-container"></div>
+            </div>
+
+            <div id="form-python" style="display:none; margin-top: 15px;">
+                <label>Instrucciones para el Alumno</label>
+                <textarea id="python-instructions" rows="4" placeholder="Describe qué debe hacer el alumno..." oninput="syncPreview()"></textarea>
+                <label style="margin-top:10px;">Enlace de Google Colab (Compartido)</label>
+                <input type="text" id="python-link" placeholder="https://colab.research.google.com/..." oninput="syncPreview()">
+            </div>
+
+            <div id="form-examen" style="display:none; margin-top: 15px;">
+                <label>Constructor de Examen</label>
+                <div id="preguntas-container" style="margin-bottom: 15px;"></div>
+                <button type="button" class="btn-mini" onclick="agregarPregunta()" style="background: #333; color: var(--neon); width: 100%; border: 1px dashed var(--neon);">
+                    + AÑADIR PREGUNTA AL QUIZ
+                </button>
+            </div>
+
+            <label style="margin-top:15px;">Resumen / Descripción corta</label>
+            <textarea id="lesson-desc" rows="2" oninput="syncPreview()" style="width: 100%; box-sizing: border-box;"></textarea>
+
+            <button id="btn-publicar" class="btn-primary" onclick="publicarMaterial()" style="width:100%; margin-top:20px;">PUBLICAR AHORA</button>
+        </div> <div style="width: 100%;">
+            <label>Vista previa rápida</label>
+            <div class="platzi-frame" style="height: 400px; background: #000; overflow-y: auto;">
+                <div id="player-preview" style="min-height: 200px;"></div>
+                <div style="padding: 15px; background: #0c0c0c;">
+                    <h4 id="preview-title" style="margin:0; color: var(--neon);">Título...</h4>
+                    <p id="preview-desc" style="font-size: 0.75rem; color: #888;"></p>
+                </div>
+            </div>
+        </div>
+
+    </div> </div>
+
+<div id="panel-modulos" class="section-panel">
+    <h1 style="font-size: 1.2rem; font-family: 'Orbitron';">Gestor de Currícula</h1>
+    
+    <div style="margin-bottom: 20px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; border: 1px solid #222;">
+        <label style="color: var(--neon); font-family: 'Orbitron'; font-size: 0.7rem; display: block; margin-bottom: 8px; letter-spacing: 1px;">
+            FILTRAR POR CURSO:
+        </label>
+        <select id="gestor-curso-filter" onchange="actualizarListaGestion()" style="width: 100%; background: #000; color: #fff; border: 1px solid #333; padding: 10px; border-radius: 5px; font-family: 'Orbitron'; font-size: 0.8rem;">
+            </select>
+    </div>
+
+    <p style="color: var(--text-dim);">Organiza tus lecciones con las flechas o edítalas.</p>
+    <div id="lista-gestion-modulos"></div>
+</div>
+
+            <div id="panel-estudiantes" class="section-panel">
+                <h1 style="font-size: 1.2rem; font-family: 'Orbitron'; color: var(--neon);">Seguimiento Académico</h1>
+                <p style="color: var(--text-dim);">Progreso en tiempo real de todos los alumnos registrados.</p>
+                <div class="card">
+                    <table style="width:100%; border-collapse: collapse; font-size: 0.85rem;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid var(--neon); text-align: left; color: var(--neon);">
+                                <th style="padding:12px;">Estudiante</th>
+                                <th style="padding:12px;">Progreso</th>
+                                <th style="padding:12px;">Última Actividad</th>
+                                <th style="padding:12px;">Estado</th>
+                                <th style="padding:12px;">Asignar Cursos</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-avance-body"></tbody>
+                    </table>
+                </div>
             </div>
 
             <div id="panel-evaluar" class="section-panel">
@@ -221,11 +293,69 @@
                 </div>
             </div>
 
+
+            <section id="panel-gestion-cursos" class="section-panel" style="display:none;">
+                <div class="header-flex">
+                    <h1 style="font-family: 'Orbitron'; color: var(--neon);">SISTEMA DE CURSOS</h1>
+                </div>
+
+                <div class="card" style="margin-bottom: 20px; border: 1px dashed var(--neon);">
+                    <h3 style="font-size: 0.9rem; margin-bottom: 15px;">Añadir Nuevo Curso a DataPlay</h3>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="nuevo-curso-nombre" placeholder="Nombre (Ej: Python Avanzado 2026)" 
+                            style="flex:1; background: #111; color: white; border: 1px solid #333; padding: 10px; border-radius: 5px;">
+                        <button onclick="crearNuevoCurso()" class="btn-primary" style="padding: 10px 20px;">CREAR</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="font-size: 0.9rem; margin-bottom: 15px;">Cursos Activos</h3>
+                    <div id="lista-cursos-admin">
+                        </div>
+                </div>
+            </section>            
+
         </main>
     </div>
 
+
+<div id="modal-asignacion" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; justify-content:center; align-items:center;">
+    <div class="card" style="width:400px; background:#0a0a0a; border:1px solid var(--neon); padding:20px;">
+        <h2 id="modal-user-name" style="font-family:'Orbitron'; color:var(--neon); font-size:1rem;">Asignar Cursos</h2>
+        <p style="font-size:0.8rem; color:#888; margin-bottom:15px;">Selecciona los cursos que este alumno puede ver:</p>
+        
+        <div id="lista-cursos-check" style="max-height:200px; overflow-y:auto; margin-bottom:20px;">
+            </div>
+
+        <input type="hidden" id="modal-user-id">
+        <div style="display:flex; gap:10px;">
+            <button onclick="guardarAsignacion()" class="btn-primary" style="flex:1;">GUARDAR</button>
+            <button onclick="document.getElementById('modal-asignacion').style.display='none'" class="btn-mini" style="flex:1;">CANCELAR</button>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
     <script>
         let quill;
+
+
+/* --- CONFIGURACIÓN DE SUPABASE --- */
+const supabaseUrl = 'https://patlzefojxpjlgktzvwv.supabase.co';
+const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBhdGx6ZWZvanhwamxna3R6dnd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzNTMyMjUsImV4cCI6MjA4ODkyOTIyNX0.YmDJeZhVdOmliMZpJDy0kkTlwEM_tdubtIZgMVc5OaI'; // Asegúrate de usar la anon public key
+const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
 
         document.addEventListener("DOMContentLoaded", () => {
             const sesion = JSON.parse(localStorage.getItem("sesion_activa"));
@@ -241,21 +371,59 @@
             actualizarContadores();
         });
 
-        function showPanel(id) {
-            document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
-            
-            document.getElementById('panel-' + id).classList.add('active');
-            document.getElementById('link-' + id).classList.add('active');
+function showPanel(id) {
+    // 1. Ocultamos todos los paneles de forma agresiva
+    document.querySelectorAll('.section-panel').forEach(p => {
+        p.classList.remove('active');
+        p.style.display = 'none'; 
+    });
+    
+    // 2. Quitamos estado activo de los links
+    document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
+    
+    // 3. Activamos el panel solicitado
+    const targetPanel = document.getElementById('panel-' + id);
+    const targetLink = document.getElementById('link-' + id);
+    
+    if(targetPanel) {
+        targetPanel.classList.add('active');
+        // REGLA DE ORO: 'flex' para crear (2 columnas), 'block' para el resto
+        targetPanel.style.display = (id === 'crear') ? 'flex' : 'block';
+    }
+    
+    if(targetLink) targetLink.classList.add('active');
 
-            if (id === 'modulos') renderGestionModulos();
-            if (id === 'evaluar') cargarEvaluaciones();
-            if (id === 'home') cerrarSimulador();
-            
-            if (id !== 'crear') {
-                resetForm();
-            }
-        }
+    // 4. Disparadores específicos
+    if (id === 'estudiantes') renderizarAvanceGlobal();
+    if (id === 'modulos') renderGestionModulos();
+    if (id === 'evaluar') cargarEvaluaciones();
+    if (id === 'home') cerrarSimulador();
+    
+    if (id !== 'crear') resetForm();
+    
+// 5. ACTUALIZACIÓN DE SELECTORES (Corregido)
+// Dentro de function showPanel(id) ...
+    if (id === 'crear') {
+        actualizarSelectoresPublicar(); // <--- ASEGÚRATE QUE SE LLAME ASÍ
+    }
+
+    if (id === 'gestion-cursos') renderGestionCursos();
+
+
+if (id === 'modulos') {
+        const filter = document.getElementById('gestor-curso-filter');
+        const cursos = JSON.parse(localStorage.getItem('dataplay_cursos')) || [];
+        
+        // Llenamos el select con los cursos y una opción para "Sin asignar"
+        let opciones = cursos.map(c => `<option value="${c}">${c}</option>`).join('');
+        opciones += `<option value="General">Módulos Generales (Sin asignar)</option>`;
+        
+        filter.innerHTML = opciones;
+        
+        // Ejecutamos la función que dibuja la lista (la crearemos en el paso 3)
+        actualizarListaGestion(); 
+    }    
+}
 
         function resetForm() {
             document.getElementById('edit-id').value = "";
@@ -264,15 +432,36 @@
             document.getElementById('lesson-title').value = "";
             document.getElementById('lesson-link').value = "";
             document.getElementById('lesson-desc').value = "";
+            
+            document.getElementById('preguntas-container').innerHTML = ""; 
+            if(quill) quill.setContents([]);
             quill.setContents([]);
         }
 
         function toggleForm() {
             const tipo = document.getElementById('lesson-type').value;
-            document.getElementById('form-video').style.display = (tipo === 'video') ? 'block' : 'none';
-            document.getElementById('form-articulo').style.display = (tipo === 'texto' || tipo === 'examen') ? 'block' : 'none';
-            document.getElementById('form-python').style.display = (tipo === 'python') ? 'block' : 'none';
-            document.getElementById('label-editor').innerText = (tipo === 'examen') ? "Preguntas del Examen" : "Cuerpo del Artículo";
+            
+            // Ocultamos todos los formularios primero
+            document.getElementById('form-video').style.display = 'none';
+            document.getElementById('form-articulo').style.display = 'none';
+            document.getElementById('form-python').style.display = 'none';
+            document.getElementById('form-examen').style.display = 'none';
+
+            // Mostramos solo el que corresponde
+            if (tipo === 'video') {
+                document.getElementById('form-video').style.display = 'block';
+            } else if (tipo === 'texto') {
+                document.getElementById('form-articulo').style.display = 'block';
+                document.getElementById('label-editor').innerText = "Cuerpo del Artículo";
+            } else if (tipo === 'python') {
+                document.getElementById('form-python').style.display = 'block';
+            } else if (tipo === 'examen') {
+                document.getElementById('form-examen').style.display = 'block';
+                // Opcional: Si quieres que empiece con una pregunta ya lista:
+                if(document.getElementById('preguntas-container').innerHTML.trim() === "") {
+                    agregarPregunta();
+                }
+            }
             syncPreview();
         }
 
@@ -294,49 +483,65 @@
             }
         }
 
-        function publicarMaterial() {
-            const tipo = document.getElementById('lesson-type').value;
-            const editId = document.getElementById('edit-id').value;
-            let linkFinal;
+function publicarMaterial() {
+    const tipo = document.getElementById('lesson-type').value;
+    const editId = document.getElementById('edit-id').value;
+    
+    // CAPTURAR EL CURSO SELECCIONADO
+    const cursoSelect = document.getElementById('lesson-course-select');
+    const cursoDestino = cursoSelect ? cursoSelect.value : "General";
 
-            if (tipo === 'texto' || tipo === 'examen') {
-                linkFinal = quill.root.innerHTML;
-            } else if (tipo === 'python') {
-                linkFinal = JSON.stringify({
-                    url: document.getElementById('python-link').value,
-                    instrucciones: document.getElementById('python-instructions').value
-                });
-            } else {
-                linkFinal = document.getElementById('lesson-link').value;
-            }
+    let linkFinal;
 
-            let contents = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    // --- LÓGICA DE CONTENIDO SEGÚN TIPO ---
+    if (tipo === 'examen') {
+        linkFinal = obtenerDatosExamen(); 
+    } else if (tipo === 'texto') {
+        linkFinal = quill.root.innerHTML;
+    } else if (tipo === 'python') {
+        linkFinal = JSON.stringify({
+            url: document.getElementById('python-link').value,
+            instrucciones: document.getElementById('python-instructions').value
+        });
+    } else {
+        linkFinal = document.getElementById('lesson-link').value;
+    }
 
-            if (editId) {
-                const idx = contents.findIndex(c => c.id == editId);
-                contents[idx] = { ...contents[idx], 
-                    titulo: document.getElementById('lesson-title').value,
-                    modulo: document.getElementById('lesson-module').value,
-                    tipo: tipo,
-                    link: linkFinal,
-                    descripcion: document.getElementById('lesson-desc').value
-                };
-            } else {
-                contents.push({
-                    id: Date.now(),
-                    titulo: document.getElementById('lesson-title').value,
-                    modulo: document.getElementById('lesson-module').value,
-                    tipo: tipo,
-                    link: linkFinal,
-                    descripcion: document.getElementById('lesson-desc').value
-                });
-            }
+    let contents = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
 
-            localStorage.setItem('dataplay_contenidos', JSON.stringify(contents));
-            alert("¡Contenido guardado!");
-            showPanel('modulos');
-            actualizarContadores();
-        }
+    if (editId) {
+        // --- EDITAR LECCIÓN EXISTENTE ---
+        const idx = contents.findIndex(c => c.id == editId);
+        contents[idx] = { 
+            ...contents[idx], 
+            curso: cursoDestino, // Actualizamos el curso por si se cambió al editar
+            titulo: document.getElementById('lesson-title').value,
+            modulo: document.getElementById('lesson-module').value,
+            tipo: tipo,
+            link: linkFinal,
+            descripcion: document.getElementById('lesson-desc').value
+        };
+    } else {
+        // --- CREAR NUEVA LECCIÓN ---
+        contents.push({
+            id: Date.now(),
+            curso: cursoDestino, // Guardamos el curso seleccionado
+            titulo: document.getElementById('lesson-title').value,
+            modulo: document.getElementById('lesson-module').value,
+            tipo: tipo,
+            link: linkFinal,
+            descripcion: document.getElementById('lesson-desc').value
+        });
+    }
+
+    localStorage.setItem('dataplay_contenidos', JSON.stringify(contents));
+    
+    alert("¡Contenido guardado en " + cursoDestino + "!");
+    
+    // Regresamos a la vista de gestión y actualizamos el home
+    showPanel('modulos');
+    actualizarContadores();
+}
 
         function renderGestionModulos() {
             const lista = document.getElementById('lista-gestion-modulos');
@@ -373,25 +578,45 @@
             }
         }
 
-        function cargarEditar(id) {
-            let contents = JSON.parse(localStorage.getItem('dataplay_contenidos'));
-            let l = contents.find(i => i.id === id);
-            showPanel('crear');
-            document.getElementById('edit-id').value = l.id;
-            document.getElementById('form-title').innerText = "Editando: " + l.titulo;
-            document.getElementById('btn-publicar').innerText = "GUARDAR CAMBIOS";
-            document.getElementById('lesson-type').value = l.tipo;
-            document.getElementById('lesson-title').value = l.titulo;
-            document.getElementById('lesson-module').value = l.modulo;
-            document.getElementById('lesson-desc').value = l.descripcion;
-            toggleForm();
-            if (l.tipo === 'texto' || l.tipo === 'examen') quill.root.innerHTML = l.link;
-            else if (l.tipo === 'python') {
-                let d = JSON.parse(l.link);
-                document.getElementById('python-link').value = d.url;
-                document.getElementById('python-instructions').value = d.instrucciones;
-            } else document.getElementById('lesson-link').value = l.link;
-        }
+function cargarEditar(id) {
+    let contents = JSON.parse(localStorage.getItem('dataplay_contenidos'));
+    let l = contents.find(i => i.id === id);
+    
+    // 1. Limpiar y mostrar panel
+    resetForm(); 
+    showPanel('crear');
+    
+    // 2. Llenar campos básicos
+    document.getElementById('edit-id').value = l.id;
+    document.getElementById('form-title').innerText = "Editando: " + l.titulo;
+    document.getElementById('btn-publicar').innerText = "GUARDAR CAMBIOS";
+    document.getElementById('lesson-type').value = l.tipo;
+    document.getElementById('lesson-title').value = l.titulo;
+    document.getElementById('lesson-module').value = l.modulo;
+    document.getElementById('lesson-desc').value = l.descripcion;
+    
+    toggleForm();
+
+    // 3. Lógica de carga específica según el tipo
+    if (l.tipo === 'texto') {
+        quill.root.innerHTML = l.link;
+    } else if (l.tipo === 'examen') {
+        // --- ESTA ES LA REPARACIÓN ---
+        const preguntas = JSON.parse(l.link);
+        document.getElementById('preguntas-container').innerHTML = ""; 
+        preguntas.forEach(p => {
+            const pId = Date.now() + Math.random(); // ID único temporal
+            agregarPreguntaConDatos(pId, p);
+        });
+    } else if (l.tipo === 'python') {
+        let d = JSON.parse(l.link);
+        document.getElementById('python-link').value = d.url;
+        document.getElementById('python-instructions').value = d.instrucciones;
+    } else {
+        document.getElementById('lesson-link').value = l.link;
+    }
+    syncPreview();
+}
 
         function eliminarLeccion(id) {
             if(!confirm("¿Eliminar?")) return;
@@ -401,54 +626,727 @@
             actualizarContadores();
         }
 
-        function lanzarSimulador(numMod) {
-            document.getElementById('home-default-view').style.display = 'none';
-            document.getElementById('student-simulator').style.display = 'block';
-            const contents = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
-            const lecciones = contents.filter(l => l.modulo == numMod);
-            const listaUI = document.getElementById('sim-lesson-list');
-            listaUI.innerHTML = "";
-            lecciones.forEach(l => {
-                const div = document.createElement('div');
-                div.className = "lesson-row";
-                div.style = "cursor:pointer; font-size:0.75rem; background:#111; margin-bottom:5px;";
-                div.innerHTML = `<span>▶ ${l.titulo}</span>`;
-                div.onclick = () => {
-                    const area = document.getElementById('sim-content-area');
-                    if(l.tipo === 'texto') area.innerHTML = `<div style="background:white; color:black; padding:40px; border-radius:10px;">${l.link}</div>`;
-                    else if(l.tipo === 'video') {
-                        let url = l.link.replace("watch?v=", "embed/");
-                        area.innerHTML = `<iframe src="${url}" style="width:100%; aspect-ratio:16/9; border:none;"></iframe><h2>${l.titulo}</h2><p>${l.descripcion}</p>`;
-                    } else if(l.tipo === 'python') {
-                        let d = JSON.parse(l.link);
-                        area.innerHTML = `<div class="card"><h3>LAB: ${l.titulo}</h3><p>${d.instrucciones}</p><a href="${d.url}" target="_blank" class="btn-primary" style="text-decoration:none;">ABRIR COLAB</a></div>`;
-                    } else if(l.tipo === 'examen') {
-                        area.innerHTML = `<div class="card" style="border:1px solid var(--neon);"><h3>EXAMEN: ${l.titulo}</h3>${l.link}<textarea style="margin-top:15px;"></textarea><button class="btn-primary" style="width:100%; margin-top:10px;">ENVIAR RESPUESTAS</button></div>`;
-                    }
-                };
-                listaUI.appendChild(div);
-            });
-        }
+function lanzarSimulador(cursoNombre) {
+    // 1. Cambiamos las vistas
+    document.getElementById('home-default-view').style.display = 'none';
+    document.getElementById('student-simulator').style.display = 'block';
 
+    const contents = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    const listaUI = document.getElementById('sim-lesson-list');
+    listaUI.innerHTML = "";
+
+    // 2. FILTRAR: Traemos solo lo que pertenece a este curso
+    // Si el curso es 'General', traemos lo que no tiene curso asignado
+    const leccionesDelCurso = contents.filter(l => {
+        if (cursoNombre === 'General') return !l.curso || l.curso === 'General';
+        return l.curso === cursoNombre;
+    });
+
+    // 3. Agrupamos por módulos para que se vea organizado en el lateral
+    const modulosEnEsteCurso = [...new Set(leccionesDelCurso.map(l => l.modulo))].sort();
+
+    modulosEnEsteCurso.forEach(numMod => {
+        // Añadimos un pequeño encabezado para el módulo
+        const header = document.createElement('div');
+        header.innerHTML = `MÓDULO ${numMod}`;
+        header.style = "color: var(--neon); font-size: 0.7rem; font-weight: bold; margin-top: 15px; margin-bottom: 5px; opacity: 0.8;";
+        listaUI.appendChild(header);
+
+        // Filtramos las lecciones de este módulo específico dentro del curso
+        const leccionesDelModulo = leccionesDelCurso.filter(l => l.modulo == numMod);
+
+        leccionesDelModulo.forEach(l => {
+            const div = document.createElement('div');
+            div.className = "lesson-row";
+            div.style = "cursor:pointer; font-size:0.75rem; background:#111; margin-bottom:5px; padding: 8px;";
+            div.innerHTML = `<span>▶ ${l.titulo}</span>`;
+            
+            div.onclick = () => {
+                const area = document.getElementById('sim-content-area');
+                
+                // MANTENEMOS TU LÓGICA ORIGINAL DE CONTENIDO
+                if(l.tipo === 'texto') {
+                    area.innerHTML = `<div style="background:white; color:black; padding:40px; border-radius:10px;">${l.link}</div>`;
+                } else if(l.tipo === 'video') {
+                    let url = l.link.replace("watch?v=", "embed/");
+                    area.innerHTML = `<iframe src="${url}" style="width:100%; aspect-ratio:16/9; border:none;"></iframe><h2>${l.titulo}</h2><p>${l.descripcion}</p>`;
+                } else if(l.tipo === 'python') {
+                    let d = JSON.parse(l.link);
+                    area.innerHTML = `<div class="card"><h3>LAB: ${l.titulo}</h3><p>${d.instrucciones}</p><a href="${d.url}" target="_blank" class="btn-primary" style="text-decoration:none;">ABRIR COLAB</a></div>`;
+                } else if(l.tipo === 'examen') {
+                    // ... Aquí va todo tu código de examen que ya tenías (puedes copiarlo igual) ...
+                    renderizarExamenEnSimulador(l, area); 
+                }
+            };
+            listaUI.appendChild(div);
+        });
+    });
+}
         function cerrarSimulador() {
             document.getElementById('home-default-view').style.display = 'block';
             document.getElementById('student-simulator').style.display = 'none';
         }
 
-        function actualizarContadores() {
-            const contents = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
-            document.getElementById('count-mod1').innerText = contents.filter(i => i.modulo == "1").length + " lecciones";
-            document.getElementById('count-mod2').innerText = contents.filter(i => i.modulo == "2").length + " lecciones";
-        }
+
+
+
+function actualizarContadores() {
+    const container = document.getElementById('modulos-container-cards');
+    if (!container) return;
+
+    // Traemos los cursos y los contenidos
+    const cursosGuardados = JSON.parse(localStorage.getItem('dataplay_cursos')) || [];
+    const contents = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    
+    container.innerHTML = ""; 
+
+    // 1. Dibujamos los Cursos que has creado
+    cursosGuardados.forEach(cursoNombre => {
+        // Contamos cuántas lecciones tiene este curso en total
+        const leccionesDelCurso = contents.filter(c => c.curso === cursoNombre);
+        const count = leccionesDelCurso.length;
+        
+        const cardHtml = `
+            <div class="card" style="border-left: 4px solid var(--neon); position: relative; cursor:pointer;" onclick="lanzarSimuladorPorCurso('${cursoNombre}')">
+                <h3 style="margin:0; font-family:'Orbitron';">${cursoNombre}</h3>
+                <p style="color: var(--neon); font-size: 0.8rem;">${count} lecciones en total</p>
+                <div style="margin-top: 15px; border-top: 1px solid #222; padding-top: 10px;">
+                    <button class="btn-mini" style="width:100%">INGRESAR AL CURSO</button>
+                </div>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', cardHtml);
+    });
+
+    // 2. Manejo de módulos "viejos" o sin curso (Opcional, para no perder datos)
+    const huerfanos = contents.filter(c => !c.curso || c.curso === "" || c.curso === "General");
+    if (huerfanos.length > 0) {
+        const countH = huerfanos.length;
+        const cardHuerfana = `
+            <div class="card" style="border-left: 4px solid #555; position: relative; cursor:pointer; opacity:0.8;" onclick="lanzarSimuladorPorCurso('General')">
+                <h3 style="margin:0;">Módulos Generales</h3>
+                <p style="color: #888; font-size: 0.8rem;">${countH} lecciones sin asignar</p>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', cardHuerfana);
+    }
+}
+
+
+
+
+
+
+
 
         function cargarEvaluaciones() {
             const tabla = document.getElementById('tabla-evaluacion');
-            let entregas = JSON.parse(localStorage.getItem('dataplay_entregas')) || [{ alumno: "Demo Alumno", modulo: "Módulo 1", leccion: "Variables", link: "#" }];
+            // Traemos las entregas reales del localStorage
+            let entregas = JSON.parse(localStorage.getItem('dataplay_entregas')) || [];
             tabla.innerHTML = "";
+
+            if(entregas.length === 0) {
+                tabla.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:20px; color:#666;">No hay entregas pendientes</td></tr>`;
+                return;
+            }
+
             entregas.forEach(e => {
-                tabla.innerHTML += `<tr><td style="padding:12px;">${e.alumno}</td><td style="padding:12px;">${e.modulo}</td><td style="padding:12px;">${e.leccion}</td><td style="padding:12px;"><button class="btn-mini" onclick="window.open('${e.link}')">REVISAR</button></td></tr>`;
+                // Si tiene nota, la mostramos, si no (como en labs), mostramos el botón revisar
+                const accion = e.nota 
+                    ? `<span style="color:var(--neon); font-weight:bold;">${e.nota}/100</span>` 
+                    : `<button class="btn-mini" onclick="window.open('${e.link}')">REVISAR</button>`;
+
+                tabla.innerHTML += `
+                    <tr style="border-bottom: 1px solid #222;">
+                        <td style="padding:12px;">${e.alumno}</td>
+                        <td style="padding:12px;">Módulo ${e.modulo}</td>
+                        <td style="padding:12px;">${e.leccion}</td>
+                        <td style="padding:12px;">${accion}</td>
+                    </tr>`;
             });
         }
+
+
+
+            // --- LÓGICA DEL CONSTRUCTOR DE EXÁMENES ---
+
+            // 1. Esta función crea visualmente la tarjeta de la pregunta
+            function agregarPregunta() {
+                const id = Date.now(); // Generamos un ID único basado en el tiempo
+                const preguntaHtml = `
+                    <div class="card" id="pregunta-${id}" style="border: 1px solid #333; margin-top: 10px; background: #080808;">
+                        <input type="text" placeholder="Escribe el enunciado de la pregunta..." class="input-pregunta" 
+                            style="margin-bottom: 10px; border-bottom: 1px solid var(--neon); background:transparent; color:white; width:100%;">
+                        
+                        <div class="opciones-container">
+                            <div class="form-row" style="grid-template-columns: 30px 1fr; gap: 10px; margin-bottom: 5px;">
+                                <input type="checkbox" class="check-correcta" title="Marcar como correcta">
+                                <input type="text" placeholder="Opción 1" class="txt-opcion" style="background:transparent; color:white; border: 1px solid #222;">
+                            </div>
+                        </div>
+
+                        <div style="margin-top:10px; display:flex; gap:10px;">
+                            <button type="button" class="btn-mini" onclick="agregarOpcion(${id})">+ Añadir Opción</button>
+                            <button type="button" class="btn-mini" onclick="document.getElementById('pregunta-${id}').remove()" 
+                                    style="color: #ff4d4d; border-color: #ff4d4d;">Eliminar Pregunta</button>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('preguntas-container').insertAdjacentHTML('beforeend', preguntaHtml);
+            }
+
+            // 2. Esta función añade un nuevo campo de respuesta a una pregunta específica
+            function agregarOpcion(idPregunta) {
+                const container = document.querySelector(`#pregunta-${idPregunta} .opciones-container`);
+                const opcionHtml = `
+                    <div class="form-row" style="grid-template-columns: 30px 1fr; gap: 10px; margin-bottom: 5px;">
+                        <input type="checkbox" class="check-correcta" title="Marcar como correcta">
+                        <input type="text" placeholder="Nueva Opción" class="txt-opcion" style="background:transparent; color:white; border: 1px solid #222;">
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', opcionHtml);
+            }
+
+            // 3. LA MÁS IMPORTANTE: Convierte todo lo que escribiste en el formulario en un objeto JSON
+            function obtenerDatosExamen() {
+                const bloques = document.querySelectorAll('#preguntas-container .card');
+                const examenCuerpo = [];
+
+                bloques.forEach(bloque => {
+                    const enunciado = bloque.querySelector('.input-pregunta').value;
+                    const opciones = [];
+                    const correctas = [];
+
+                    // Recorremos cada fila de opciones dentro de esta pregunta
+                    bloque.querySelectorAll('.opciones-container .form-row').forEach((row, index) => {
+                        const texto = row.querySelector('.txt-opcion').value;
+                        const esCorrecta = row.querySelector('.check-correcta').checked;
+                        
+                        if(texto.trim() !== "") { // Solo guardamos si tiene texto
+                            opciones.push(texto);
+                            if(esCorrecta) {
+                                correctas.push(index); // Guardamos la posición (0, 1, 2...) de la respuesta correcta
+                            }
+                        }
+                    });
+
+                    if(enunciado.trim() !== "") {
+                        examenCuerpo.push({
+                            pregunta: enunciado,
+                            opciones: opciones,
+                            correctas: correctas
+                        });
+                    }
+                });
+
+                // Retornamos el string listo para guardarse en localStorage
+                return JSON.stringify(examenCuerpo);
+            }
+
+
+/* --- FUNCIÓN DE RENDERIZADO DESDE LA NUBE --- */
+async function renderizarAvanceGlobal() {
+    const tablaBody = document.getElementById('tabla-avance-body');
+    if (!tablaBody) return;
+
+    try {
+        const { data: usuarios, error } = await _supabase
+            .from('usuarios')
+            .select('*')
+            .neq('rol', 'profesor');
+
+        if (error) throw error;
+        if (!usuarios) return;
+
+        tablaBody.innerHTML = "";
+
+        usuarios.forEach(user => {
+            // --- CÁLCULO REAL POR ESTUDIANTE ---
+            const porcentaje = calcularProgresoRealProfesor(user.id);
+            
+            let colorBarra = "var(--neon)";
+            let textoEstado = "EN CURSO";
+            let colorTexto = "var(--neon)";
+
+            // Si llegó al 100%, cambiamos a verde neón
+            if (porcentaje >= 100) {
+                colorBarra = "#00ff88";
+                textoEstado = "COMPLETADO";
+                colorTexto = "#00ff88";
+            }
+
+            const tr = document.createElement('tr');
+            tr.style.borderBottom = "1px solid #1a1a1a";
+            tr.innerHTML = `
+                <td style="padding: 15px;">
+                    <b style="color: #fff;">${user.nombre ? user.nombre.toUpperCase() : 'ESTUDIANTE'}</b>
+                </td>
+                <td style="padding: 15px;">
+                    <div style="width: 100px; background: #222; height: 6px; border-radius: 3px; display: inline-block; margin-right: 10px; vertical-align: middle; overflow: hidden;">
+                        <div style="width: ${porcentaje}%; background: ${colorBarra}; height: 100%; box-shadow: 0 0 10px ${colorBarra}44;"></div>
+                    </div>
+                    <span style="font-size: 0.85rem; color: #ccc;">${porcentaje}%</span>
+                </td>
+                
+                <td style="padding: 15px; color: ${colorTexto}; font-size: 0.75rem; font-weight: bold; letter-spacing: 1px;">
+                    ${textoEstado}
+                </td>
+                <td style="padding: 15px;">
+                    <button onclick="abrirModalAsignacion('${user.id}', '${user.nombre}')" 
+                            class="btn-mini" 
+                            style="border: 1px solid var(--neon); color: var(--neon); background: transparent; cursor: pointer;">
+                        <i class="fas fa-user-plus"></i> ASIGNAR
+                    </button>
+                </td>
+            `;
+            tablaBody.appendChild(tr);
+        });
+
+    } catch (err) {
+        console.error("Error en renderizado:", err);
+        tablaBody.innerHTML = "<tr><td colspan='4' style='text-align:center; color: #ff4444;'>Error crítico de datos</td></tr>";
+    }
+}
+
+function crearNuevoModulo() {
+    const contents = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    // Buscamos el número de módulo más alto y le sumamos 1
+    const siguienteMod = Math.max(0, ...contents.map(c => parseInt(c.modulo) || 0)) + 1;
+    
+    if(confirm(`¿Deseas habilitar el Módulo ${siguienteMod}?`)) {
+        // Para que el módulo aparezca, creamos una lección vacía de bienvenida
+        contents.push({
+            id: Date.now(),
+            titulo: `Inicio Módulo ${siguienteMod}`,
+            modulo: siguienteMod,
+            tipo: "texto",
+            link: "<h2>Bienvenido al nuevo módulo</h2>",
+            descripcion: "Configuración inicial"
+        });
+        localStorage.setItem('dataplay_contenidos', JSON.stringify(contents));
+        actualizarContadores();
+    }
+}
+
+function renombrarModulo(numAntiguo) {
+    const nuevoNombre = prompt("Nuevo nombre para el módulo:", numAntiguo);
+    
+    // Validamos que haya escrito algo y que sea diferente al actual
+    if (!nuevoNombre || nuevoNombre.trim() === "" || nuevoNombre === numAntiguo) return;
+
+    let contenidos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    
+    // Actualizamos todas las lecciones que tengan ese módulo
+    contenidos = contenidos.map(c => {
+        if (c.modulo.toString() === numAntiguo.toString()) {
+            c.modulo = nuevoNombre;
+        }
+        return c;
+    });
+
+    localStorage.setItem('dataplay_contenidos', JSON.stringify(contenidos));
+    
+    // Refrescamos la vista inmediatamente
+    actualizarContadores();
+}
+
+
+function eliminarModuloCompleto(numMod) {
+    // Primera Advertencia
+    const confirmacion1 = confirm(`¿Estás completamente seguro de eliminar el "${numMod}"?`);
+    if (!confirmacion1) return;
+
+    // Segunda Advertencia Crítica
+    const confirmacion2 = confirm("¡CUIDADO! Al borrar el módulo se eliminarán permanentemente todas las lecciones y exámenes que contiene. ¿Deseas continuar?");
+    if (!confirmacion2) return;
+
+    // Lógica de filtrado
+    let contenidos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    
+    // Filtramos: "Dejar todos los que NO sean este módulo"
+    // Usamos .toString() para asegurar que la comparación sea exacta
+    const nuevosContenidos = contenidos.filter(c => c.modulo.toString() !== numMod.toString());
+
+    // Guardamos en LocalStorage
+    localStorage.setItem('dataplay_contenidos', JSON.stringify(nuevosContenidos));
+
+    // Feedback visual y recarga de las tarjetas
+    console.log(`Módulo ${numMod} eliminado correctamente.`);
+    actualizarContadores();
+}
+
+
+
+
+
+
+
+
+
+function actualizarSelectoresPublicar() {
+    const cursoSelect = document.getElementById('lesson-course-select');
+    if (!cursoSelect) return;
+
+    // Obtenemos los datos directamente del baúl
+    const rawCursos = localStorage.getItem('dataplay_cursos');
+    const listaDeCursos = JSON.parse(rawCursos) || [];
+    
+    // Limpiamos el selector
+    cursoSelect.innerHTML = ''; 
+
+    if (listaDeCursos.length === 0) {
+        cursoSelect.innerHTML = '<option value="">No hay cursos creados</option>';
+        return;
+    }
+
+    // IMPORTANTE: Aquí usamos 'listaDeCursos', NO 'cursos'
+    listaDeCursos.forEach(nombre => {
+        const option = document.createElement('option');
+        option.value = nombre; 
+        option.textContent = nombre;
+        cursoSelect.appendChild(option);
+    });
+
+    // Si tienes la función de módulos, la llamamos al final
+    if (typeof cargarModulosPorCurso === "function") {
+        cargarModulosPorCurso();
+    }
+}
+
+
+
+
+
+
+// --- NUEVA LÓGICA DE GESTIÓN DE CURSOS ---
+
+function crearNuevoCurso() {
+    const nombreInput = document.getElementById('nuevo-curso-nombre');
+    const nombre = nombreInput.value.trim();
+    if (!nombre) return alert("Ingresa un nombre");
+
+    let cursos = JSON.parse(localStorage.getItem('dataplay_cursos')) || [];
+    if (cursos.includes(nombre)) return alert("El curso ya existe");
+
+    cursos.push(nombre);
+    localStorage.setItem('dataplay_cursos', JSON.stringify(cursos));
+    nombreInput.value = "";
+    renderGestionCursos();
+}
+
+function renderGestionCursos() {
+    const container = document.getElementById('lista-cursos-admin');
+    if (!container) return;
+    const cursos = JSON.parse(localStorage.getItem('dataplay_cursos')) || [];
+    container.innerHTML = cursos.length ? "" : "<p>No hay cursos.</p>";
+
+    cursos.forEach((curso, i) => {
+        container.innerHTML += `
+            <div class="lesson-row" style="margin-bottom:10px; background:rgba(255,255,255,0.05); padding:10px;">
+                <span><i class="fas fa-graduation-cap"></i> ${curso}</span>
+                <button onclick="eliminarCurso(${i})" class="btn-mini" style="color:#ff4444;">BORRAR</button>
+            </div>`;
+    });
+}
+
+function eliminarCurso(index) {
+    if (!confirm("¿Eliminar curso?")) return;
+    let cursos = JSON.parse(localStorage.getItem('dataplay_cursos')) || [];
+    cursos.splice(index, 1);
+    localStorage.setItem('dataplay_cursos', JSON.stringify(cursos));
+    renderGestionCursos();
+}
+
+function actualizarSelectoresCursos() {
+    const cursoSelect = document.getElementById('lesson-course-select');
+    cursoSelect.innerHTML = ''; // Limpiamos
+
+    // 'cursos' es el array donde guardas tus cursos (ej: de Supabase o local)
+    cursos.forEach(curso => {
+        const option = document.createElement('option');
+        option.value = curso.id; // O curso.nombre si no usas IDs
+        option.textContent = curso.nombre;
+        cursoSelect.appendChild(option);
+    });
+
+    // Disparar la carga de módulos para el primer curso de la lista
+    cargarModulosPorCurso();
+}
+
+
+
+// FUNCIÓN A: Llena el selector de cursos con lo que hayas creado en "Gestión de Cursos"
+function actualizarSelectoresPublicar() {
+    console.log("Intentando actualizar selector de cursos...");
+    const cursoSelect = document.getElementById('lesson-course-select');
+    
+    if (!cursoSelect) {
+        console.error("No se encontró el elemento HTML 'lesson-course-select'");
+        return;
+    }
+
+    // 1. Traemos los datos del baúl
+    const datosCursos = localStorage.getItem('dataplay_cursos');
+    const listaCursosLocales = JSON.parse(datosCursos) || [];
+    
+    console.log("Datos encontrados en localStorage:", listaCursosLocales);
+
+    // 2. Limpiamos el selector
+    cursoSelect.innerHTML = ''; 
+
+    if (listaCursosLocales.length === 0) {
+        cursoSelect.innerHTML = '<option value="">No hay cursos creados</option>';
+        return;
+    }
+
+    // 3. Llenamos el selector usando la variable que SÍ definimos arriba
+    listaCursosLocales.forEach(nombreDelCurso => {
+        const option = document.createElement('option');
+        option.value = nombreDelCurso; 
+        option.textContent = nombreDelCurso;
+        cursoSelect.appendChild(option);
+    });
+
+    console.log("¡Selector actualizado con éxito!");
+    
+    // Solo llamamos a los módulos si la función existe para evitar más errores
+    if (typeof cargarModulosPorCurso === 'function') {
+        cargarModulosPorCurso();
+    }
+}
+
+
+
+
+
+// FUNCIÓN B: Filtra los módulos para que solo veas los del curso seleccionado
+function cargarModulosPorCurso() {
+    const cursoSeleccionado = document.getElementById('lesson-course-select').value;
+    const moduloSelect = document.getElementById('lesson-module');
+    if (!moduloSelect) return;
+
+    // 4. Cargamos los contenidos (donde están tus módulos)
+    const contenidos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    
+    // Obtenemos módulos únicos que pertenezcan a este curso
+    // Nota: Para que esto funcione, tus contenidos deben tener una propiedad .curso
+    const modulosFiltrados = [...new Set(
+        contenidos
+            .filter(c => c.curso === cursoSeleccionado || !c.curso) // Filtra por curso
+            .map(c => c.modulo)
+    )].sort();
+
+    moduloSelect.innerHTML = '';
+
+    if (modulosFiltrados.length === 0) {
+        moduloSelect.innerHTML = '<option value="">Sin módulos en este curso</option>';
+        return;
+    }
+
+    modulosFiltrados.forEach(mod => {
+        const option = document.createElement('option');
+        option.value = mod;
+        option.textContent = `Módulo ${mod}`;
+        moduloSelect.appendChild(option);
+    });
+}
+
+function lanzarSimuladorPorCurso(nombreDelCurso) {
+    console.log("Abriendo simulador para el curso:", nombreDelCurso);
+    
+    // 1. Guardamos el curso actual en una variable global o en localStorage 
+    // para que el simulador sepa qué filtrar
+    localStorage.setItem('curso_activo_simulador', nombreDelCurso);
+
+    // 2. Llamamos a tu función original del simulador
+    // Pasamos el nombre del curso en lugar de un número de módulo
+    lanzarSimulador(nombreDelCurso);
+}
+
+function actualizarListaGestion() {
+    const container = document.getElementById('lista-gestion-modulos');
+    const cursoSeleccionado = document.getElementById('gestor-curso-filter').value;
+    
+    const allContents = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    
+    // 1. FILTRAR: Solo lo que pertenece al curso que elegimos arriba
+    const contents = allContents.filter(c => {
+        if (cursoSeleccionado === 'General') return !c.curso || c.curso === 'General';
+        return c.curso === cursoSeleccionado;
+    });
+
+    // 2. AGRUPAR: Sacamos los módulos únicos de ese curso
+    const listaModulos = [...new Set(contents.map(c => c.modulo))].sort();
+    
+    container.innerHTML = ""; 
+
+    if (contents.length === 0) {
+        container.innerHTML = `<p style="color:#666; text-align:center; padding:20px;">No hay contenido en este curso todavía.</p>`;
+        return;
+    }
+
+    // 3. DIBUJAR: Tu misma lógica de la imagen (Módulo 1, Módulo 2...)
+    listaModulos.forEach(numMod => {
+        const lecciones = contents.filter(c => c.modulo == numMod);
+        
+        let htmlModulo = `
+            <div style="margin-bottom: 30px; border: 1px solid #222; padding: 15px; border-radius: 10px;">
+                <h3 style="color:var(--neon); font-family:'Orbitron'; font-size: 0.9rem;">MÓDULO ${numMod}</h3>
+                <div id="items-modulo-${numMod}">`;
+
+        lecciones.forEach(l => {
+            htmlModulo += `
+                <div class="lesson-row" style="display:flex; justify-content:space-between; align-items:center; background:#111; padding:10px; margin-bottom:5px; border-radius:5px;">
+                    <span style="font-size:0.8rem;">[${l.type ? l.type.toUpperCase() : 'INFO'}] ${l.titulo}</span>
+                    <div style="display:flex; gap:5px;">
+                        <button onclick="moverLeccion('${l.id}', 'up')" class="btn-mini">↑</button>
+                        <button onclick="moverLeccion('${l.id}', 'down')" class="btn-mini">↓</button>
+                        <button onclick="editarLeccion('${l.id}')" class="btn-mini" style="color:var(--neon);">EDITAR</button>
+                        <button onclick="eliminarLeccion('${l.id}')" class="btn-mini" style="color:#ff4444;">X</button>
+                    </div>
+                </div>`;
+        });
+
+        htmlModulo += `</div></div>`;
+        container.insertAdjacentHTML('beforeend', htmlModulo);
+    });
+}
+
+function editarLeccion(idLeccion) {
+    const contenidos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    const leccion = contenidos.find(l => l.id == idLeccion);
+
+    if (!leccion) return alert("No se encontró la lección");
+
+    // 1. Llenamos los campos básicos del formulario
+    document.getElementById('edit-id').value = leccion.id;
+    document.getElementById('lesson-type').value = leccion.tipo;
+    document.getElementById('lesson-title').value = leccion.titulo;
+    document.getElementById('lesson-desc').value = leccion.descripcion || "";
+    
+    // 2. Cargamos el Curso y Módulo
+    document.getElementById('lesson-course-select').value = leccion.curso || "General";
+    document.getElementById('lesson-module').value = leccion.modulo;
+
+    // 3. Cargamos el contenido específico según el tipo
+    if (leccion.tipo === 'video') {
+        document.getElementById('lesson-link').value = leccion.link;
+    } else if (leccion.tipo === 'texto') {
+        // Si usas Quill, cargamos el HTML en el editor
+        if (typeof quill !== 'undefined') {
+            quill.root.innerHTML = leccion.link;
+        }
+    } else if (leccion.tipo === 'python') {
+        const dataPy = JSON.parse(leccion.link);
+        document.getElementById('python-link').value = dataPy.url;
+        document.getElementById('python-instructions').value = dataPy.instrucciones;
+    } else if (leccion.tipo === 'examen') {
+        // Esta parte es más compleja, requiere limpiar y redibujar el constructor de preguntas
+        cargarExamenParaEditar(leccion.link);
+    }
+
+    // 4. Cambiamos el texto del botón y el título para que sepa que está editando
+    document.getElementById('btn-publicar').innerText = "ACTUALIZAR CAMBIOS";
+    document.getElementById('form-title').innerText = "Editando: " + leccion.titulo;
+
+    // 5. Mostramos los campos correctos (ejecuta tu lógica de mostrar/ocultar inputs)
+    toggleForm(); 
+
+    // 6. Saltamos a la pestaña de "Crear/Editar"
+    showPanel('crear');
+    
+    // Opcional: Sync de la vista previa
+    if (typeof syncPreview === 'function') syncPreview();
+}
+
+function crearModuloRapido() {
+    const cursoActual = document.getElementById('lesson-course-select').value;
+    
+    if (!cursoActual || cursoActual === "") {
+        return alert("Primero selecciona un Curso Destino");
+    }
+
+    const nuevoMod = prompt("Escribe el número o nombre del nuevo módulo (Ej: 1 o Módulo 1):");
+    
+    if (nuevoMod) {
+        const selectMod = document.getElementById('lesson-module');
+        
+        // 1. Creamos la nueva opción
+        const option = document.createElement('option');
+        option.value = nuevoMod;
+        option.text = `Módulo ${nuevoMod}`;
+        option.selected = true; // Lo dejamos seleccionado de una vez
+        
+        // 2. Lo añadimos al selector
+        selectMod.appendChild(option);
+        
+        alert(`Módulo ${nuevoMod} listo para usar en el curso ${cursoActual}`);
+    }
+}
+
+function abrirModalAsignacion(id, nombre) {
+    const modal = document.getElementById('modal-asignacion');
+    document.getElementById('modal-user-name').innerText = "Cursos para: " + nombre;
+    document.getElementById('modal-user-id').value = id;
+    
+    const container = document.getElementById('lista-cursos-check');
+    const cursos = JSON.parse(localStorage.getItem('dataplay_cursos')) || [];
+    
+    // Aquí es donde traemos los cursos que YA tiene asignados el alumno
+    // Para simplificar, los guardaremos en un localStorage nuevo llamado 'matriculas'
+    const matriculas = JSON.parse(localStorage.getItem('dataplay_matriculas')) || {};
+    const misCursos = matriculas[id] || [];
+
+    container.innerHTML = cursos.map(curso => `
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <input type="checkbox" value="${curso}" ${misCursos.includes(curso) ? 'checked' : ''} class="check-curso-asig">
+            <label style="font-size:0.9rem;">${curso}</label>
+        </div>
+    `).join('');
+
+    modal.style.display = 'flex';
+}
+
+function guardarAsignacion() {
+    const userId = document.getElementById('modal-user-id').value;
+    const checks = document.querySelectorAll('.check-curso-asig:checked');
+    const cursosSeleccionados = Array.from(checks).map(c => c.value);
+
+    // Guardamos en un objeto donde la llave es el ID del usuario
+    let matriculas = JSON.parse(localStorage.getItem('dataplay_matriculas')) || {};
+    matriculas[userId] = cursosSeleccionados;
+
+    localStorage.setItem('dataplay_matriculas', JSON.stringify(matriculas));
+    
+    alert("¡Matrícula actualizada!");
+    document.getElementById('modal-asignacion').style.display = 'none';
+}
+
+function calcularProgresoRealProfesor(estudianteId) {
+    const matriculas = JSON.parse(localStorage.getItem('dataplay_matriculas')) || {};
+    const contenidos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    const progresoKey = `progreso_alumno_${estudianteId}`;
+    const progresoAlumno = JSON.parse(localStorage.getItem(progresoKey)) || [];
+
+    // 1. Obtener qué cursos tiene asignados este alumno
+    const cursosAsignados = matriculas[String(estudianteId)] || [];
+    if (cursosAsignados.length === 0) return 0;
+
+    // 2. Filtrar todas las lecciones que pertenecen a esos cursos
+    const leccionesTotales = contenidos.filter(l => 
+        cursosAsignados.some(cursoNombre => 
+            String(l.curso || l.curso_id).toUpperCase() === cursoNombre.toUpperCase()
+        )
+    );
+
+    if (leccionesTotales.length === 0) return 0;
+
+    // 3. Contar cuántas ha completado
+    const completadas = leccionesTotales.filter(l => progresoAlumno.includes(l.id)).length;
+    return Math.round((completadas / leccionesTotales.length) * 100);
+}
+
+
 
         function cerrarSesion() { localStorage.removeItem("sesion_activa"); window.location.href = "login.html"; }
     </script>

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Aprendizaje | DataPlay</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root { --neon: #00ffcc; --dark: #080808; --gray: #121212; --card: #1a1a1a; --border: #222; }
         
@@ -57,7 +58,25 @@
         }
         .video-container iframe { width: 100%; height: 100%; border: none; }
 
-        .article-body { background: white; color: #1a1a1a; padding: 40px; border-radius: 12px; line-height: 1.8; font-size: 1.05rem; margin-bottom: 20px;}
+            /* Cambia el original por este */
+        .article-body { 
+            background: #111; /* Fondo oscuro para que resalten las preguntas */
+            color: #eee; 
+            padding: 30px; 
+            border-radius: 12px; 
+            line-height: 1.8; 
+            font-size: 1.05rem; 
+            margin-bottom: 20px;
+            border: 1px solid #222;
+        }
+
+        /* Agrega esto para los textos normales (si quieres que sigan siendo blancos) */
+        .texto-lectura {
+            background: white;
+            color: #1a1a1a;
+            padding: 40px;
+            border-radius: 12px;
+        }
         
         .lab-card { background: #111; border: 1px solid var(--border); padding: 30px; border-radius: 12px; text-align: center; margin-bottom: 20px; }
         .btn-colab { display: inline-block; background: #f9ab00; color: black; padding: 12px 25px; text-decoration: none; font-weight: bold; border-radius: 5px; font-family: 'Orbitron'; margin: 20px 0; }
@@ -80,8 +99,34 @@
         .check-icon { margin-left: auto; color: var(--neon); font-size: 1.1rem; }
         
         .empty-state { text-align: center; margin-top: 100px; opacity: 0.3; }
+
+        .btn-nav-back {
+    width: 100%;
+    background: rgba(0, 255, 136, 0.05); /* Un toque de verde muy sutil */
+    border: 1px solid var(--neon);
+    color: var(--neon);
+    padding: 10px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    /* Estilo recortado tipo Cyberpunk */
+    clip-path: polygon(5% 0, 100% 0, 100% 70%, 95% 100%, 0 100%, 0% 30%);
+}
+
+.btn-nav-back:hover {
+    background: var(--neon);
+    color: #000;
+    box-shadow: 0 0 15px var(--neon);
+    transform: translateY(-2px);
+}
     </style>
 </head>
+
+
+
 <body>
 
     <nav class="navbar">
@@ -97,11 +142,17 @@
     </nav>
 
     <div class="container">
-        <aside class="curriculum-sidebar">
-            <h2 style="font-family: 'Orbitron'; font-size: 0.8rem; color: white; letter-spacing: 1px;">CURRÍCULO ACADÉMICO</h2>
-            <div id="lista-mod1"></div>
-            <div id="lista-mod2"></div>
-        </aside>
+<aside class="curriculum-sidebar">
+    <h2 style="font-family: 'Orbitron'; font-size: 0.8rem; color: white; letter-spacing: 1px;">CURRÍCULO ACADÉMICO</h2>
+    
+    <div class="nav-actions" style="margin-bottom: 20px;">
+        <button onclick="window.location.href='home_estudiante.html'" class="btn-nav-back">
+            ⬅ VOLVER AL PANEL
+        </button>
+    </div>
+    
+    <div id="contenedor-modulos-dinamicos"></div>
+</aside>
 
         <main class="content-viewer">
             <div id="lesson-display">
@@ -112,147 +163,339 @@
         </main>
     </div>
 
+
+
+
+
+
+
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const sesion = JSON.parse(localStorage.getItem("sesion_activa"));
-            if (!sesion) { window.location.href = "login.html"; return; }
-            document.getElementById('student-name').innerText = sesion.nombre.toUpperCase();
-            cargarRutaAprendizaje();
-            actualizarBarraProgreso();
+
+
+/* --- CONFIGURACIÓN DE SUPABASE --- */
+const supabaseUrl = 'https://patlzefojxpjlgktzvwv.supabase.co';
+const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBhdGx6ZWZvanhwamxna3R6dnd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzNTMyMjUsImV4cCI6MjA4ODkyOTIyNX0.YmDJeZhVdOmliMZpJDy0kkTlwEM_tdubtIZgMVc5OaI'; // Asegúrate de usar la anon public key
+const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+/**
+ * 1. FUNCIÓN MAESTRA DE IDENTIDAD
+ * Genera la llave única para el localStorage basada en el ID del alumno.
+ */
+function getProgresoKey() {
+    const sesion = JSON.parse(localStorage.getItem("sesion_activa"));
+    return sesion ? `progreso_alumno_${sesion.id}` : 'progreso_invitado';
+}
+
+/**
+ * 2. INICIO DE LA PÁGINA
+ */
+document.addEventListener("DOMContentLoaded", () => {
+    const sesion = JSON.parse(localStorage.getItem("sesion_activa"));
+    if (!sesion) { window.location.href = "login.html"; return; }
+    
+    document.getElementById('student-name').innerText = sesion.nombre.toUpperCase();
+    const cursoSeleccionado = localStorage.getItem('curso_actual');
+
+    const tituloSidebar = document.querySelector('.curriculum-sidebar h2');
+    if (tituloSidebar && cursoSeleccionado) {
+        tituloSidebar.innerHTML = `CURSO: <span style="color:var(--neon)">${cursoSeleccionado.toUpperCase()}</span>`;
+    }
+    
+    cargarRutaAprendizaje();
+});
+
+/**
+ * 3. CARGAR CURRÍCULO LATERAL
+ */
+async function cargarRutaAprendizaje() {
+    const sesion = JSON.parse(localStorage.getItem("sesion_activa"));
+    const contenedorPrincipal = document.getElementById('contenedor-modulos-dinamicos');
+    const cursoSeleccionado = localStorage.getItem('curso_actual');
+    
+    if (!contenedorPrincipal || !sesion) return;
+
+    try {
+        const todasLasMatriculas = JSON.parse(localStorage.getItem('dataplay_matriculas')) || {};
+        const todosLosContenidos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+        const misCursosPermitidos = todasLasMatriculas[String(sesion.id)] || [];
+
+        const contenidosFiltrados = todosLosContenidos.filter(leccion => {
+            const nombreCursoLeccion = (leccion.curso || leccion.curso_id || "").toString().toUpperCase();
+            const estaMatriculado = misCursosPermitidos.some(cp => cp.toString().toUpperCase() === nombreCursoLeccion);
+            const esElCursoActivo = cursoSeleccionado && nombreCursoLeccion === cursoSeleccionado.toUpperCase();
+            return estaMatriculado && esElCursoActivo;
         });
 
-        function cargarRutaAprendizaje() {
-            const contenidos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
-            const progreso = JSON.parse(localStorage.getItem('progreso_alumno')) || [];
-            const m1 = document.getElementById('lista-mod1');
-            const m2 = document.getElementById('lista-mod2');
+        if (misCursosPermitidos.length === 0) {
+            contenedorPrincipal.innerHTML = `<div class="status-msg">⚠️ NO TIENES MATRÍCULAS ACTIVAS.</div>`;
+            return;
+        }
 
-            m1.innerHTML = '<div class="module-title">Módulo 1: Fundamentos</div>';
-            m2.innerHTML = '<div class="module-title">Módulo 2: Especialización</div>';
+        if (contenidosFiltrados.length === 0) {
+            contenedorPrincipal.innerHTML = `
+                <div style="padding:20px; color:#888; font-size:0.75rem; text-align:center;">
+                    No hay lecciones disponibles para <b>${cursoSeleccionado || 'este curso'}</b>.<br>
+                    <button onclick="window.location.href='home_estudiante.html'" style="margin-top:10px; background:none; border:1px solid var(--neon); color:var(--neon); cursor:pointer; padding:5px 10px;">VOLVER AL INICIO</button>
+                </div>`;
+            return;
+        }
 
-            contenidos.forEach(leccion => {
+        contenedorPrincipal.innerHTML = ""; 
+        // CORRECCIÓN: Usar llave única
+        const progreso = JSON.parse(localStorage.getItem(getProgresoKey())) || [];
+        const listaModulos = [...new Set(contenidosFiltrados.map(c => String(c.modulo)))].sort((a, b) => a - b);
+
+        listaModulos.forEach(numModulo => {
+            const moduloDiv = document.createElement('div');
+            moduloDiv.className = "module-group"; 
+            moduloDiv.innerHTML = `<div class="module-title">MÓDULO ${numModulo}</div>`;
+            
+            const leccionesDelModulo = contenidosFiltrados.filter(l => String(l.modulo) === numModulo);
+
+            leccionesDelModulo.forEach(leccion => {
                 const isDone = progreso.includes(leccion.id);
                 const item = document.createElement('div');
                 item.className = `lesson-item ${isDone ? 'completed' : ''}`;
-                item.id = `sidebar-item-${leccion.id}`;
-                
-                let icon = leccion.tipo === 'video' ? '▶' : (leccion.tipo === 'python' ? '🐍' : '📝');
-                
                 item.innerHTML = `
-                    <span class="badge" style="color:var(--neon)">${icon}</span>
-                    <span>${leccion.titulo}</span>
-                    ${isDone ? '<span class="check-icon">✓</span>' : ''}
+                    <span class="badge" style="color:var(--neon)">${leccion.tipo === 'video' ? '▶' : '📝'}</span>
+                    <span style="flex:1;">${leccion.titulo}</span>
+                    ${isDone ? '<span style="color:#00ff88; margin-left:5px;">✓</span>' : ''}
                 `;
                 item.onclick = () => {
                     document.querySelectorAll('.lesson-item').forEach(el => el.classList.remove('active'));
                     item.classList.add('active');
                     mostrarLeccion(leccion);
                 };
-                
-                if(leccion.modulo === "1") m1.appendChild(item);
-                else m2.appendChild(item);
+                moduloDiv.appendChild(item);
             });
-        }
+            contenedorPrincipal.appendChild(moduloDiv);
+        });
 
-        function mostrarLeccion(leccion) {
-            const display = document.getElementById('lesson-display');
-            const progreso = JSON.parse(localStorage.getItem('progreso_alumno')) || [];
-            const isDone = progreso.includes(leccion.id);
-            let contentHtml = "";
-            let actionHtml = "";
+        actualizarBarraProgreso(contenidosFiltrados);
 
-            if (leccion.tipo === 'video') {
-                let url = leccion.link.replace("watch?v=", "embed/");
-                contentHtml = `<div class="video-container"><iframe src="${url}" allowfullscreen></iframe></div>`;
-                actionHtml = `<p style="color: #aaa; font-size: 0.85rem; font-weight: 300;">Una vez visualizada la clase magistral, concluye la unidad para registrar tu progreso.</p>
-                              <button onclick="marcarCompletada(${leccion.id})" class="btn-complete" ${isDone ? 'disabled' : ''}>
-                                ${isDone ? '✓ UNIDAD FINALIZADA' : 'FINALIZAR UNIDAD'}
-                              </button>`;
-            } 
-            else if (leccion.tipo === 'texto') {
-                contentHtml = `<div class="article-body">${leccion.link}</div>`;
-                actionHtml = `<p style="color: #aaa; font-size: 0.85rem;">¿Has terminado de revisar el material de lectura?</p>
-                              <button onclick="marcarCompletada(${leccion.id})" class="btn-complete" ${isDone ? 'disabled' : ''}>
-                                ${isDone ? '✓ LECCIÓN CONCLUIDA' : 'CONCLUIR LECCIÓN'}
-                              </button>`;
-            } 
-            else if (leccion.tipo === 'python') {
-                let data = JSON.parse(leccion.link);
-                contentHtml = `
-                    <div class="lab-card">
-                        <h2 style="color: var(--neon); font-family: 'Orbitron';">🧪 LABORATORIO TÉCNICO</h2>
+    } catch (error) {
+        console.error("Error crítico:", error);
+        contenedorPrincipal.innerHTML = "<p style='color:#f44;'>Error de sincronización.</p>";
+    }
+}
+
+/**
+ * 4. MOSTRAR CONTENIDO DE LECCIÓN
+ */
+function mostrarLeccion(leccion) {
+    const display = document.getElementById('lesson-display');
+    // CORRECCIÓN: Usar llave única
+    const progreso = JSON.parse(localStorage.getItem(getProgresoKey())) || [];
+    const isDone = progreso.includes(leccion.id);
+    let contentHtml = "";
+    let actionHtml = "";
+
+    if (leccion.tipo === 'video') {
+        let url = leccion.link.replace("watch?v=", "embed/");
+        contentHtml = `<div class="video-container"><iframe src="${url}" allowfullscreen></iframe></div>`;
+        actionHtml = `<p style="color: #aaa; font-size: 0.85rem;">Concluye la unidad para registrar tu progreso.</p>
+                      <button onclick="marcarCompletada(${leccion.id})" class="btn-complete" ${isDone ? 'disabled' : ''}>
+                        ${isDone ? '✓ UNIDAD FINALIZADA' : 'FINALIZAR UNIDAD'}
+                      </button>`;
+    } 
+    else if (leccion.tipo === 'texto') {
+        contentHtml = `<div class="article-body">${leccion.link}</div>`;
+        actionHtml = `<button onclick="marcarCompletada(${leccion.id})" class="btn-complete" ${isDone ? 'disabled' : ''}>
+                        ${isDone ? '✓ LECCIÓN CONCLUIDA' : 'CONCLUIR LECCIÓN'}
+                      </button>`;
+    } 
+    else if (leccion.tipo === 'python') {
+        let data = JSON.parse(leccion.link);
+        contentHtml = `<div class="lab-card">
+                        <h2 style="color: var(--neon); font-family: 'Orbitron';">🧪 LABORATORIO</h2>
                         <p style="color: #888;">${data.instrucciones}</p>
-                        <a href="${data.url}" target="_blank" class="btn-colab">CARGAR EN GOOGLE COLAB ↗</a>
-                        <div style="background: #000; padding: 25px; border-radius: 8px; margin-top: 25px; border: 1px dashed #333;">
-                            <h4 style="margin-top: 0; color: var(--neon);">Entrega de Solución (.ipynb)</h4>
-                            <input type="file" id="lab-file" style="font-size: 0.8rem; color: #666;">
-                        </div>
-                    </div>`;
-                actionHtml = `<button onclick="validarLab(${leccion.id})" class="btn-complete" ${isDone ? 'disabled' : ''}>
-                                ${isDone ? '✓ ENTREGADO' : 'NOTIFICAR ENTREGA'}
-                              </button>`;
-            }
-            else if (leccion.tipo === 'examen') {
-                contentHtml = `<div class="article-body">${leccion.link}</div>`;
-                actionHtml = `<div style="text-align:right;">
-                                <p style="font-size: 0.85rem; color: #888; margin-bottom: 10px;">Nota mínima de aprobación: 80%</p>
-                                <button onclick="tomarExamen(${leccion.id})" class="btn-complete" ${isDone ? 'disabled' : ''}>
-                                    ${isDone ? '✓ EVALUACIÓN APROBADA' : 'INICIAR EVALUACIÓN'}
-                                </button>
-                              </div>`;
-            }
-
-            display.innerHTML = `
-                ${contentHtml}
+                        <a href="${data.url}" target="_blank" class="btn-colab">ABRIR COLAB ↗</a>
+                        <input type="file" id="lab-file" style="display:block; margin: 20px auto; color:#666;">
+                      </div>`;
+        actionHtml = `<button onclick="validarLab(${leccion.id})" class="btn-complete" ${isDone ? 'disabled' : ''}>
+                        ${isDone ? '✓ ENTREGADO' : 'NOTIFICAR ENTREGA'}
+                      </button>`;
+    }
+    else if (leccion.tipo === 'examen') {
+        display.innerHTML = `
+            <div id="quiz-full-container">
+                <div class="article-body" style="background: var(--card); border: 1px dashed var(--neon); text-align: center; padding: 50px; margin-bottom:25px;">
+                    <h2 style="font-family: 'Orbitron'; color: white;">EVALUACIÓN DE MÓDULO</h2>
+                    <p style="color: #888;">Haga clic en el botón de abajo para iniciar el examen de <b>${leccion.titulo}</b>.</p>
+                </div>
                 <div class="lesson-info">
                     <h1 style="font-size: 1.8rem; letter-spacing: 1px;">${leccion.titulo}</h1>
                     <p style="font-size: 1rem; color: #aaa;">${leccion.descripcion}</p>
-                    <div class="action-zone">${actionHtml}</div>
+                    <div class="action-zone">
+                        <div style="text-align:right; width:100%;">
+                            <p style="font-size: 0.85rem; color: #888; margin-bottom: 10px;">Mínimo para aprobar: 80%</p>
+                            <button onclick="tomarExamen(${leccion.id})" class="btn-complete" ${isDone ? 'disabled' : ''}>
+                                ${isDone ? '✓ EVALUACIÓN APROBADA' : 'INICIAR EVALUACIÓN'}
+                            </button>
+                        </div>
+                    </div>
                 </div>
-            `;
-        }
+            </div>`;
+        return; 
+    }
 
-        function marcarCompletada(id) {
-            let progreso = JSON.parse(localStorage.getItem('progreso_alumno')) || [];
-            if (!progreso.includes(id)) {
-                progreso.push(id);
-                localStorage.setItem('progreso_alumno', JSON.stringify(progreso));
-                cargarRutaAprendizaje();
-                actualizarBarraProgreso();
-                const leccion = JSON.parse(localStorage.getItem('dataplay_contenidos')).find(l => l.id === id);
-                mostrarLeccion(leccion);
-            }
-        }
+    display.innerHTML = `
+        ${contentHtml}
+        <div class="lesson-info">
+            <h1 style="font-size: 1.8rem;">${leccion.titulo}</h1>
+            <p style="color: #aaa;">${leccion.descripcion}</p>
+            <div class="action-zone">${actionHtml}</div>
+        </div>
+    `;
+}
 
-        function validarLab(id) {
-            const file = document.getElementById('lab-file').files[0];
-            if (!file) {
-                alert("Atención: Debe adjuntar el notebook de la práctica para validar la entrega.");
-                return;
-            }
-            marcarCompletada(id);
-        }
+/**
+ * 5. GUARDAR PROGRESO
+ */
+function marcarCompletada(id) {
+    const key = getProgresoKey(); 
+    let progreso = JSON.parse(localStorage.getItem(key)) || [];
+    
+    if (!progreso.includes(id)) {
+        progreso.push(id);
+        localStorage.setItem(key, JSON.stringify(progreso));
+        
+        cargarRutaAprendizaje();
+        actualizarBarraProgreso();
+        
+        const contenidos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+        const leccion = contenidos.find(l => l.id === id);
+        if (leccion) mostrarLeccion(leccion);
+    }
+}
 
-        function tomarExamen(id) {
-            const nota = prompt("Resultados de la Evaluación: Ingrese el porcentaje obtenido (0-100)");
-            if (parseInt(nota) >= 80) {
-                alert("Criterio de aprobación cumplido. Calificación registrada.");
-                marcarCompletada(id);
-            } else {
-                alert("Criterio no alcanzado. Es necesario obtener al menos un 80% para concluir esta unidad.");
-            }
-        }
+function validarLab(id) {
+    const file = document.getElementById('lab-file').files[0];
+    if (!file) {
+        alert("Atención: Debe adjuntar el notebook de la práctica para validar la entrega.");
+        return;
+    }
+    marcarCompletada(id);
+}
 
-        function actualizarBarraProgreso() {
-            const contenidos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
-            const progreso = JSON.parse(localStorage.getItem('progreso_alumno')) || [];
-            if (contenidos.length === 0) return;
-            const porcentaje = Math.round((progreso.length / contenidos.length) * 100);
-            document.getElementById('progress-fill').style.width = porcentaje + "%";
-            document.getElementById('progress-text').innerText = porcentaje + "% COMPLETADO";
-        }
+/**
+ * 6. SISTEMA DE EXÁMENES
+ */
+function tomarExamen(idLeccion) {
+    const contenidos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    const leccion = contenidos.find(l => l.id == idLeccion);
+    const dataQuiz = JSON.parse(leccion.link);
+    const container = document.getElementById('lesson-display');
 
-        function cerrarSesion() { localStorage.removeItem("sesion_activa"); window.location.href = "login.html"; }
+    let quizHtml = `
+        <div class="article-body" style="background: #0a0a0a; border: 1px solid var(--neon);">
+            <h2 style="color:var(--neon); font-family:'Orbitron'; margin-bottom:25px;">${leccion.titulo}</h2>
+            <div id="quiz-form">`;
+
+    dataQuiz.forEach((q, i) => {
+        quizHtml += `
+            <div class="pregunta-card" style="background:rgba(255,255,255,0.02); padding:20px; border-radius:10px; margin-bottom:15px; border-left:4px solid var(--neon);">
+                <p style="color:#fff; font-weight:bold; margin-bottom:15px;">${i + 1}. ${q.pregunta}</p>
+                ${q.opciones.map((opc, idx) => `
+                    <label style="display:flex; align-items:center; gap:10px; margin-bottom:8px; cursor:pointer; color:#bbb; font-size:0.9rem;">
+                        <input type="checkbox" class="ans-${i}" data-idx="${idx}" style="accent-color:var(--neon);"> ${opc}
+                    </label>
+                `).join('')}
+            </div>`;
+    });
+
+    quizHtml += `
+            <button onclick="enviarExamenEstudiante(${idLeccion})" class="btn-complete" style="width:100%; margin-top:20px;">
+                ENVIAR RESPUESTAS
+            </button>
+        </div>`;
+
+    container.innerHTML = quizHtml;
+}
+
+function enviarExamenEstudiante(idLeccion) {
+    const contenidos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    const leccion = contenidos.find(l => l.id == idLeccion);
+    const dataQuiz = JSON.parse(leccion.link);
+    const sesion = JSON.parse(localStorage.getItem("sesion_activa"));
+
+    let aciertos = 0;
+    dataQuiz.forEach((q, i) => {
+        const seleccionadas = Array.from(document.querySelectorAll(`.ans-${i}:checked`)).map(el => parseInt(el.dataset.idx));
+        const esCorrecta = JSON.stringify(seleccionadas.sort()) === JSON.stringify(q.correctas.sort());
+        if(esCorrecta) aciertos++;
+    });
+
+    const nota = (aciertos / dataQuiz.length) * 100;
+    const paso = nota >= 80;
+
+    const entregas = JSON.parse(localStorage.getItem('dataplay_entregas')) || [];
+    entregas.push({
+        alumno: sesion.nombre,
+        modulo: leccion.modulo,
+        leccion: leccion.titulo,
+        nota: nota.toFixed(0),
+        fecha: new Date().toLocaleDateString()
+    });
+    localStorage.setItem('dataplay_entregas', JSON.stringify(entregas));
+
+    if(paso) {
+        // CORRECCIÓN: Guardar en llave única
+        const key = getProgresoKey();
+        let progreso = JSON.parse(localStorage.getItem(key)) || [];
+        if(!progreso.includes(idLeccion)) {
+            progreso.push(idLeccion);
+            localStorage.setItem(key, JSON.stringify(progreso));
+        }
+    }
+
+    const container = document.getElementById('lesson-display');
+    container.innerHTML = `
+        <div class="article-body" style="text-align:center; padding:60px; border: 1px solid ${paso ? 'var(--neon)' : '#ff4444'};">
+            <h1 style="color:${paso ? 'var(--neon)' : '#ff4444'}; font-family:'Orbitron'; font-size:4rem; margin-bottom:10px;">${nota.toFixed(0)}%</h1>
+            <h2 style="font-family:'Orbitron';">${paso ? '¡EXAMEN APROBADO!' : 'CALIFICACIÓN INSUFICIENTE'}</h2>
+            <p style="color:#888; margin: 20px 0;">${paso ? 'Tu progreso ha sido guardado exitosamente.' : 'Necesitas al menos 80% para marcar esta unidad como completada.'}</p>
+            <button onclick="window.location.reload()" class="btn-complete" style="margin-top:20px;">
+                ${paso ? 'VOLVER AL CURRÍCULO' : 'REINTENTAR EVALUACIÓN'}
+            </button>
+        </div>
+    `;
+
+    if(paso) {
+        cargarRutaAprendizaje();
+        actualizarBarraProgreso();
+    }
+}
+
+/**
+ * 7. BARRA DE PROGRESO
+ */
+function actualizarBarraProgreso(contenidosFiltrados) {
+    const cursoSeleccionado = localStorage.getItem('curso_actual');
+    
+    if (!contenidosFiltrados) {
+        const todos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+        contenidosFiltrados = todos.filter(l => 
+            String(l.curso || l.curso_id).toUpperCase() === String(cursoSeleccionado).toUpperCase()
+        );
+    }
+
+    // CORRECCIÓN: Usar llave única
+    const progreso = JSON.parse(localStorage.getItem(getProgresoKey())) || [];
+    const terminadasEsteCurso = contenidosFiltrados.filter(l => progreso.includes(l.id));
+
+    if (contenidosFiltrados.length === 0) return;
+
+    const porcentaje = Math.round((terminadasEsteCurso.length / contenidosFiltrados.length) * 100);
+    
+    const fill = document.getElementById('progress-fill');
+    const text = document.getElementById('progress-text');
+    
+    if (fill) fill.style.width = porcentaje + "%";
+    if (text) text.innerText = porcentaje + "% COMPLETADO";
+}
+
+function cerrarSesion() { localStorage.removeItem("sesion_activa"); window.location.href = "login.html"; }
     </script>
 </body>
 </html>
