@@ -52,23 +52,40 @@
 
         /* Viewer */
         .content-viewer { padding: 40px; background: var(--dark); overflow-y: auto; }
-        .video-container { 
-            width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; 
-            overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-bottom: 25px;
-        }
+.video-container { 
+    width: 90%; /* Ya no ocupa el 100%, dejando aire a los lados */
+    max-width: 1000px;
+    margin: 0 auto 30px auto;
+    aspect-ratio: 16 / 9; 
+    background: #000; 
+    border-radius: 12px; 
+    overflow: hidden; 
+    border: 1px solid #333; /* Borde sutil para separarlo del fondo */
+    box-shadow: 0 0 30px rgba(0, 255, 204, 0.1); /* Brillo neón muy sutil */
+}
         .video-container iframe { width: 100%; height: 100%; border: none; }
 
-            /* Cambia el original por este */
-        .article-body { 
-            background: #111; /* Fondo oscuro para que resalten las preguntas */
-            color: #eee; 
-            padding: 30px; 
-            border-radius: 12px; 
-            line-height: 1.8; 
-            font-size: 1.05rem; 
-            margin-bottom: 20px;
-            border: 1px solid #222;
-        }
+.article-body { 
+    max-width: 850px; /* Ancho óptimo de lectura */
+    margin: 0 auto 30px auto;
+    background: #0c0c0c; 
+    color: #ccc; 
+    padding: 50px 60px; 
+    border-radius: 16px; 
+    line-height: 1.8; 
+    font-size: 1.1rem; 
+    border: 1px solid #1a1a1a;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+}
+
+/* Mejora de títulos dentro del texto */
+.article-body h1, .article-body h2 {
+    color: var(--neon);
+    font-family: 'Orbitron';
+    margin-top: 40px;
+    border-left: 4px solid var(--neon);
+    padding-left: 15px;
+}
 
         /* Agrega esto para los textos normales (si quieres que sigan siendo blancos) */
         .texto-lectura {
@@ -122,6 +139,86 @@
     box-shadow: 0 0 15px var(--neon);
     transform: translateY(-2px);
 }
+
+/* Estilos para los nuevos badges en la sidebar */
+.badge-tipo {
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: bold;
+    text-transform: uppercase;
+    min-width: 75px;
+    text-align: center;
+    border: 1px solid currentColor;
+}
+
+/* Contenedor de lección para que el texto no se amontone */
+.lesson-content-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+
+/* Título del Quiz con más aire */
+#lesson-display h2[style*="Orbitron"] {
+    margin-top: 20px;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+}
+
+/* Tarjeta de pregunta mejorada */
+.pregunta-card {
+    background: #0c0c0c; /* Más oscuro */
+    padding: 30px; 
+    border-radius: 12px; 
+    margin-bottom: 20px; 
+    border: 1px solid #1a1a1a;
+    border-left: 4px solid var(--neon); /* Borde neón más grueso */
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    transition: 0.3s;
+}
+.pregunta-card:hover { border-color: #333; transform: translateX(5px); }
+
+/* Texto de la pregunta */
+.pregunta-text {
+    color: #fff; 
+    font-weight: 600; 
+    font-size: 1.05rem;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+/* Opciones de respuesta estilizadas (Checkbox Neón) */
+.quiz-option {
+    display: flex; align-items: center; gap: 12px; 
+    margin-bottom: 12px; cursor: pointer; 
+    color: #aaa; font-size: 0.95rem;
+    padding: 10px; border-radius: 6px;
+    transition: 0.2s;
+}
+.quiz-option:hover { background: rgba(255,255,255,0.03); color: white; }
+
+/* Ocultar checkbox real y crear uno falso neón */
+.quiz-option input[type="checkbox"] {
+    appearance: none; -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border: 2px solid #444; border-radius: 4px;
+    background: transparent; position: relative;
+    cursor: pointer; transition: 0.2s;
+}
+.quiz-option input[type="checkbox"]:checked {
+    border-color: var(--neon);
+    background: rgba(0, 255, 204, 0.1);
+    box-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+}
+.quiz-option input[type="checkbox"]:checked::after {
+    content: '✓'; position: absolute; top: -1px; left: 3px;
+    color: var(--neon); font-size: 0.8rem; font-weight: bold;
+}
+
+
     </style>
 </head>
 
@@ -252,20 +349,44 @@ async function cargarRutaAprendizaje() {
             
             const leccionesDelModulo = contenidosFiltrados.filter(l => String(l.modulo) === numModulo);
 
-            leccionesDelModulo.forEach(leccion => {
+leccionesDelModulo.forEach(leccion => {
                 const isDone = progreso.includes(leccion.id);
                 const item = document.createElement('div');
+                
+                // Configuración visual por tipo para DataPlay
+                const config = {
+                    video:  { icon: '🎬', label: 'VIDEO',   color: '#FF4D4D' },
+                    texto:  { icon: '📄', label: 'LECTURA', color: '#4DA6FF' },
+                    python: { icon: '🐍', label: 'LAB',     color: '#00FF88' },
+                    examen: { icon: '🏆', label: 'QUIZ',    color: '#FFCC00' }
+                };
+
+                const tipoActual = (leccion.tipo || 'texto').toLowerCase();
+                const style = config[tipoActual] || config.texto;
+
                 item.className = `lesson-item ${isDone ? 'completed' : ''}`;
+                
+                // Diseño con Badge y Color (pointer-events:none para no bloquear el clic)
                 item.innerHTML = `
-                    <span class="badge" style="color:var(--neon)">${leccion.tipo === 'video' ? '▶' : '📝'}</span>
-                    <span style="flex:1;">${leccion.titulo}</span>
-                    ${isDone ? '<span style="color:#00ff88; margin-left:5px;">✓</span>' : ''}
+                    <span style="font-size: 1.1rem; filter: drop-shadow(0 0 2px ${style.color}); pointer-events: none;">${style.icon}</span>
+                    <div class="lesson-content-info" style="flex:1; pointer-events: none;">
+                        <span class="badge-tipo" style="color:${style.color}; width: fit-content; border: 1px solid ${style.color}; font-size: 0.55rem; padding: 1px 4px; border-radius: 3px; font-weight: bold; margin-bottom: 2px; display: inline-block;">
+                            ${style.label}
+                        </span>
+                        <span style="display: block; font-size: 0.8rem; ${isDone ? 'text-decoration: line-through; opacity:0.6;' : ''}">
+                            ${leccion.titulo}
+                        </span>
+                    </div>
+                    ${isDone ? '<span class="check-icon" style="color:#00ff88; pointer-events: none;">✓</span>' : ''}
                 `;
+
+                // Vincular el evento de clic
                 item.onclick = () => {
                     document.querySelectorAll('.lesson-item').forEach(el => el.classList.remove('active'));
                     item.classList.add('active');
                     mostrarLeccion(leccion);
                 };
+
                 moduloDiv.appendChild(item);
             });
             contenedorPrincipal.appendChild(moduloDiv);
@@ -429,25 +550,23 @@ function enviarExamenEstudiante(idLeccion) {
     const nota = (aciertos / dataQuiz.length) * 100;
     const paso = nota >= 80;
 
-    const entregas = JSON.parse(localStorage.getItem('dataplay_entregas')) || [];
-    entregas.push({
-        alumno: sesion.nombre,
-        modulo: leccion.modulo,
-        leccion: leccion.titulo,
-        nota: nota.toFixed(0),
-        fecha: new Date().toLocaleDateString()
-    });
-    localStorage.setItem('dataplay_entregas', JSON.stringify(entregas));
+// Busca esta parte en enviarExamenEstudiante:
+const entregas = JSON.parse(localStorage.getItem('dataplay_entregas')) || [];
+// ... (push de datos)
+localStorage.setItem('dataplay_entregas', JSON.stringify(entregas));
 
-    if(paso) {
-        // CORRECCIÓN: Guardar en llave única
-        const key = getProgresoKey();
-        let progreso = JSON.parse(localStorage.getItem(key)) || [];
-        if(!progreso.includes(idLeccion)) {
-            progreso.push(idLeccion);
-            localStorage.setItem(key, JSON.stringify(progreso));
-        }
-    }
+// REEMPLÁZALO POR ESTO (Para unificar):
+let bandejaMaestra = JSON.parse(localStorage.getItem('dataplay_entregas_maestras')) || [];
+bandejaMaestra.push({
+    estudiante_id: sesion.id,
+    estudiante_nombre: sesion.nombre,
+    modulo: leccion.modulo,
+    leccion_titulo: leccion.titulo,
+    tipo: "quiz",
+    resultado: nota.toFixed(0) + "%", // Aquí ya va la nota
+    fecha: new Date().toLocaleDateString()
+});
+localStorage.setItem('dataplay_entregas_maestras', JSON.stringify(bandejaMaestra));
 
     const container = document.getElementById('lesson-display');
     container.innerHTML = `
@@ -494,6 +613,64 @@ function actualizarBarraProgreso(contenidosFiltrados) {
     if (fill) fill.style.width = porcentaje + "%";
     if (text) text.innerText = porcentaje + "% COMPLETADO";
 }
+
+
+
+
+
+
+
+
+
+
+
+// Reemplaza tu función validarLab o notificarEntrega por esta:
+async function procesarEntregaLaboratorio(leccionId, titulo) {
+    const sesion = JSON.parse(localStorage.getItem("sesion_activa"));
+    const archivoInput = document.getElementById('lab-file');
+    const archivo = archivoInput ? archivoInput.files[0] : null;
+
+    if (!archivo) {
+        alert("Por favor, adjunta tu archivo de notebook (.ipynb) antes de notificar.");
+        return;
+    }
+
+    const entrega = {
+        estudiante_id: sesion.id,
+        estudiante_nombre: sesion.nombre,
+        modulo: "Módulo 1", 
+        leccion_id: leccionId,
+        leccion_titulo: titulo,
+        tipo: "laboratorio",
+        archivo_nombre: archivo.name,
+        resultado: "PENDIENTE", // El profesor verá esto
+        fecha: new Date().toISOString()
+    };
+
+    // SOLUCIÓN PUNTO 1 y 6: Usar UNA SOLA LLAVE MAESTRA
+    let bandeja = JSON.parse(localStorage.getItem('dataplay_entregas_maestras')) || [];
+    bandeja.push(entrega);
+    localStorage.setItem('dataplay_entregas_maestras', JSON.stringify(bandeja));
+
+    // SOLUCIÓN PUNTO 4: Actualizar progreso inmediatamente
+    marcarLeccionCompletada(leccionId); 
+    
+    alert("¡Entrega enviada con éxito! El profesor ya puede verla.");
+    
+    // Feedback visual en el botón
+    const btn = document.querySelector('.btn-entrega');
+    if(btn) {
+        btn.innerText = "ENTREGA REALIZADA";
+        btn.style.background = "#222";
+        btn.disabled = true;
+    }
+}
+
+
+
+
+
+
 
 function cerrarSesion() { localStorage.removeItem("sesion_activa"); window.location.href = "login.html"; }
     </script>

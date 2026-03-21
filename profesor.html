@@ -93,7 +93,9 @@
     #panel-crear .card > input, 
     #panel-crear .card > select {
         margin-bottom: 10px;
-    }   
+    }  
+    
+    
 
     .platzi-frame { background: #000; border-radius: 10px; overflow: hidden; border: 1px solid #333; margin-top: 10px; }
 </style>
@@ -543,73 +545,115 @@ function publicarMaterial() {
     actualizarContadores();
 }
 
-        function renderGestionModulos() {
-            const lista = document.getElementById('lista-gestion-modulos');
-            const contenidos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
-            lista.innerHTML = "";
+function renderGestionModulos() {
+    const lista = document.getElementById('lista-gestion-modulos');
+    const contenidos = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    lista.innerHTML = "";
 
-            [1, 2].forEach(numMod => {
-                const lecciones = contenidos.filter(c => c.modulo == numMod);
-                let html = `<div class="card"><h2 style="font-size:0.8rem; color:var(--neon); font-family:'Orbitron';">MÓDULO ${numMod}</h2>`;
-                
-                lecciones.forEach((l) => {
-                    html += `<div class="lesson-row">
-                        <span><strong>[${l.tipo.toUpperCase()}]</strong> ${l.titulo}</span>
-                        <div style="display:flex; gap:8px;">
-                            <button onclick="mover(${l.id}, -1)" class="btn-mini">↑</button>
-                            <button onclick="mover(${l.id}, 1)" class="btn-mini">↓</button>
-                            <button onclick="cargarEditar(${l.id})" class="btn-mini" style="color:var(--neon);">EDITAR</button>
-                            <button onclick="eliminarLeccion(${l.id})" class="btn-mini" style="color:#ff4444;">X</button>
-                        </div>
-                    </div>`;
-                });
-                lista.innerHTML += html + `</div>`;
-            });
+    // Obtenemos los nombres de módulos únicos para iterar
+    const nombresModulos = [...new Set(contenidos.map(c => c.modulo))];
+
+    nombresModulos.forEach(nomMod => {
+        const lecciones = contenidos.filter(c => c.modulo === nomMod);
+        let html = `<div class="card"><h2 style="font-size:0.8rem; color:var(--neon); font-family:'Orbitron';">MÓDULO: ${nomMod}</h2>`;
+        
+        lecciones.forEach((l) => {
+            // --- AQUÍ ESTÁ EL CAMBIO: ETIQUETAS DINÁMICAS ---
+            let badge = "";
+            const tipo = l.tipo.toLowerCase();
+
+            if (tipo === 'texto') badge = `<span style="color: #4da6ff;">[ARTÍCULO]</span>`;
+            else if (tipo === 'video') badge = `<span style="color: #ff4d4d;">[VIDEO]</span>`;
+            else if (tipo === 'python') badge = `<span style="color: #00ff88;">[LAB]</span>`;
+            else if (tipo === 'examen') badge = `<span style="color: #ffcc00;">[QUIZ]</span>`;
+            else badge = `[${tipo.toUpperCase()}]`;
+
+            html += `<div class="lesson-row">
+                <span>${badge} ${l.titulo}</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="mover(${l.id}, -1)" class="btn-mini">↑</button>
+                    <button onclick="mover(${l.id}, 1)" class="btn-mini">↓</button>
+                    <button onclick="cargarEditar(${l.id})" class="btn-mini" style="color:var(--neon);">EDITAR</button>
+                    <button onclick="eliminarLeccion(${l.id})" class="btn-mini" style="color:#ff4444;">X</button>
+                </div>
+            </div>`;
+        });
+        lista.innerHTML += html + `</div>`;
+    });
+}
+
+function moverLeccion(id, direccion) {
+    let contents = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
+    
+    // 1. Encontrar el índice (usamos == por si el ID viene como string del HTML)
+    let idx = contents.findIndex(l => l.id == id);
+    if (idx === -1) return;
+
+    // 2. Convertir 'up'/'down' a -1/1
+    let dir = (direccion === 'up') ? -1 : 1;
+    let target = idx + dir;
+
+    // 3. Validar límites del array
+    if (target >= 0 && target < contents.length) {
+        // OPCIONAL: Si quieres que SÍ puedan saltar de un módulo a otro, 
+        // simplemente intercambiamos. Si cambian de módulo, actualizamos el número:
+        if (contents[idx].modulo !== contents[target].modulo) {
+            contents[idx].modulo = contents[target].modulo;
         }
 
-        function mover(id, dir) {
-            let contents = JSON.parse(localStorage.getItem('dataplay_contenidos'));
-            let idx = contents.findIndex(l => l.id === id);
-            let target = idx + dir;
-            if (target >= 0 && target < contents.length && contents[idx].modulo === contents[target].modulo) {
-                [contents[idx], contents[target]] = [contents[target], contents[idx]];
-                localStorage.setItem('dataplay_contenidos', JSON.stringify(contents));
-                renderGestionModulos();
-            }
-        }
+        // Intercambio (Swap)
+        [contents[idx], contents[target]] = [contents[target], contents[idx]];
+
+        // 4. Guardar y refrescar la vista correcta
+        localStorage.setItem('dataplay_contenidos', JSON.stringify(contents));
+        
+        // OJO: Asegúrate de llamar a la función de dibujo que estés usando
+        actualizarListaGestion(); 
+    }
+}
 
 function cargarEditar(id) {
     let contents = JSON.parse(localStorage.getItem('dataplay_contenidos'));
     let l = contents.find(i => i.id === id);
     
-    // 1. Limpiar y mostrar panel
     resetForm(); 
     showPanel('crear');
     
-    // 2. Llenar campos básicos
     document.getElementById('edit-id').value = l.id;
     document.getElementById('form-title').innerText = "Editando: " + l.titulo;
     document.getElementById('btn-publicar').innerText = "GUARDAR CAMBIOS";
-    document.getElementById('lesson-type').value = l.tipo;
+    
+    // Forzamos el valor del select y disparamos el cambio visual
+    const tipoNormalizado = l.tipo.toLowerCase(); 
+    document.getElementById('lesson-type').value = tipoNormalizado;
+    
     document.getElementById('lesson-title').value = l.titulo;
     document.getElementById('lesson-module').value = l.modulo;
     document.getElementById('lesson-desc').value = l.descripcion;
     
+    // IMPORTANTE: toggleForm debe ejecutarse después de asignar el valor al select
     toggleForm();
 
-    // 3. Lógica de carga específica según el tipo
-    if (l.tipo === 'texto') {
+    if (tipoNormalizado === 'texto') {
         quill.root.innerHTML = l.link;
-    } else if (l.tipo === 'examen') {
-        // --- ESTA ES LA REPARACIÓN ---
-        const preguntas = JSON.parse(l.link);
-        document.getElementById('preguntas-container').innerHTML = ""; 
-        preguntas.forEach(p => {
-            const pId = Date.now() + Math.random(); // ID único temporal
-            agregarPreguntaConDatos(pId, p);
-        });
-    } else if (l.tipo === 'python') {
-        let d = JSON.parse(l.link);
+    } else if (tipoNormalizado === 'examen') {
+        try {
+            const container = document.getElementById('preguntas-container');
+            container.innerHTML = ""; 
+            
+            // Verificamos que l.link no esté vacío
+            const preguntas = typeof l.link === 'string' ? JSON.parse(l.link) : l.link;
+            
+            preguntas.forEach(p => {
+                const pId = Math.floor(Date.now() + Math.random() * 1000); 
+                agregarPreguntaConDatos(pId, p);
+            });
+        } catch (e) {
+            console.error("Error al cargar examen:", e);
+            agregarPregunta();
+        }
+    } else if (tipoNormalizado === 'python') {
+        let d = typeof l.link === 'string' ? JSON.parse(l.link) : l.link;
         document.getElementById('python-link').value = d.url;
         document.getElementById('python-instructions').value = d.instrucciones;
     } else {
@@ -1166,18 +1210,14 @@ function lanzarSimuladorPorCurso(nombreDelCurso) {
 function actualizarListaGestion() {
     const container = document.getElementById('lista-gestion-modulos');
     const cursoSeleccionado = document.getElementById('gestor-curso-filter').value;
-    
     const allContents = JSON.parse(localStorage.getItem('dataplay_contenidos')) || [];
     
-    // 1. FILTRAR: Solo lo que pertenece al curso que elegimos arriba
+    // 1. FILTRAR
     const contents = allContents.filter(c => {
         if (cursoSeleccionado === 'General') return !c.curso || c.curso === 'General';
         return c.curso === cursoSeleccionado;
     });
 
-    // 2. AGRUPAR: Sacamos los módulos únicos de ese curso
-    const listaModulos = [...new Set(contents.map(c => c.modulo))].sort();
-    
     container.innerHTML = ""; 
 
     if (contents.length === 0) {
@@ -1185,23 +1225,37 @@ function actualizarListaGestion() {
         return;
     }
 
-    // 3. DIBUJAR: Tu misma lógica de la imagen (Módulo 1, Módulo 2...)
+    // 2. AGRUPAR
+    const listaModulos = [...new Set(contents.map(c => c.modulo))].sort();
+
+    // 3. DIBUJAR
     listaModulos.forEach(numMod => {
         const lecciones = contents.filter(c => c.modulo == numMod);
         
         let htmlModulo = `
-            <div style="margin-bottom: 30px; border: 1px solid #222; padding: 15px; border-radius: 10px;">
-                <h3 style="color:var(--neon); font-family:'Orbitron'; font-size: 0.9rem;">MÓDULO ${numMod}</h3>
+            <div style="margin-bottom: 30px; border: 1px solid #222; padding: 15px; border-radius: 10px; background: rgba(0,0,0,0.2);">
+                <h3 style="color:var(--neon); font-family:'Orbitron'; font-size: 0.9rem; margin-bottom:15px;">MÓDULO ${numMod}</h3>
                 <div id="items-modulo-${numMod}">`;
 
         lecciones.forEach(l => {
+            // --- CORRECCIÓN DE LA ETIQUETA Y COLORES ---
+            const tipoReal = (l.tipo || 'texto').toLowerCase(); // Cambiado de l.type a l.tipo
+            let badgeColor = "#4da6ff"; 
+            let etiqueta = tipoReal.toUpperCase();
+
+            if (tipoReal === 'video') badgeColor = "#ff4d4d";
+            if (tipoReal === 'python') { badgeColor = "#00ff88"; etiqueta = "LAB"; }
+            if (tipoReal === 'examen') { badgeColor = "#ffcc00"; etiqueta = "QUIZ"; }
+
             htmlModulo += `
-                <div class="lesson-row" style="display:flex; justify-content:space-between; align-items:center; background:#111; padding:10px; margin-bottom:5px; border-radius:5px;">
-                    <span style="font-size:0.8rem;">[${l.type ? l.type.toUpperCase() : 'INFO'}] ${l.titulo}</span>
+                <div class="lesson-row" style="display:flex; justify-content:space-between; align-items:center; background:#111; padding:10px; margin-bottom:8px; border-radius:5px; border-left: 3px solid ${badgeColor};">
+                    <span style="font-size:0.8rem; color: #eee;">
+                        <strong style="color:${badgeColor};">[${etiqueta}]</strong> ${l.titulo}
+                    </span>
                     <div style="display:flex; gap:5px;">
                         <button onclick="moverLeccion('${l.id}', 'up')" class="btn-mini">↑</button>
                         <button onclick="moverLeccion('${l.id}', 'down')" class="btn-mini">↓</button>
-                        <button onclick="editarLeccion('${l.id}')" class="btn-mini" style="color:var(--neon);">EDITAR</button>
+                        <button onclick="cargarEditar(${l.id})" class="btn-mini" style="color:var(--neon);">EDITAR</button>
                         <button onclick="eliminarLeccion('${l.id}')" class="btn-mini" style="color:#ff4444;">X</button>
                     </div>
                 </div>`;
@@ -1346,7 +1400,55 @@ function calcularProgresoRealProfesor(estudianteId) {
     return Math.round((completadas / leccionesTotales.length) * 100);
 }
 
+function agregarPreguntaConDatos(id, datos) {
+    const contenedor = document.getElementById('preguntas-container');
+    
+    let htmlOpciones = "";
+    datos.opciones.forEach((opcionTexto, index) => {
+        const esCorrecta = datos.correctas.includes(index) ? "checked" : "";
+        htmlOpciones += `
+            <div class="form-row" style="grid-template-columns: 30px 1fr; gap: 10px; margin-bottom: 5px;">
+                <input type="checkbox" class="check-correcta" ${esCorrecta}>
+                <input type="text" value="${opcionTexto}" class="txt-opcion" style="background:transparent; color:white; border: 1px solid #222;">
+            </div>`;
+    });
 
+    const preguntaHtml = `
+        <div class="card" id="pregunta-${id}" style="border: 1px solid #333; margin-top: 10px; background: #080808;">
+            <input type="text" value="${datos.pregunta}" class="input-pregunta" style="margin-bottom: 10px; border-bottom: 1px solid var(--neon); background:transparent; color:white; width:100%;">
+            <div class="opciones-container">${htmlOpciones}</div>
+            <div style="margin-top:10px; display:flex; gap:10px;">
+                <button type="button" class="btn-mini" onclick="agregarOpcion(${id})">+ Opción</button>
+                <button type="button" class="btn-mini" onclick="document.getElementById('pregunta-${id}').remove()" style="color: #ff4d4d;">Eliminar</button>
+            </div>
+        </div>`;
+    
+    contenedor.insertAdjacentHTML('beforeend', preguntaHtml);
+}
+
+/* --- FUNCIÓN PUENTE PARA SOLUCIONAR EL ERROR --- */
+function cargarExamenParaEditar(contenidoJson) {
+    try {
+        const contenedor = document.getElementById('preguntas-container');
+        if (!contenedor) return;
+        
+        contenedor.innerHTML = ""; // Limpiamos el constructor
+        
+        // Parseamos el contenido (el l.link que viene de la base de datos)
+        const preguntas = typeof contenidoJson === 'string' ? JSON.parse(contenidoJson) : contenidoJson;
+        
+        preguntas.forEach(p => {
+            const pId = Math.floor(Date.now() + Math.random() * 1000); 
+            // Llamamos a la función que dibuja la pregunta en el panel
+            agregarPreguntaConDatos(pId, p);
+        });
+        
+        console.log("Examen cargado en el editor correctamente.");
+    } catch (e) {
+        console.error("Error al reconstruir el examen para editar:", e);
+        agregarPregunta(); // Si falla, ponemos una vacía para que no quede roto
+    }
+}
 
         function cerrarSesion() { localStorage.removeItem("sesion_activa"); window.location.href = "login.html"; }
     </script>
